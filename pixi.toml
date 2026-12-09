@@ -76,6 +76,7 @@ docs = { features = ["py314", "docs"], no-default-feature = true }
 
 [constraints]
 # Conditional security floors; version caps retain existing compatibility limits.
+python = ">=3.12.16,<3.13|>=3.13.18,<3.14|>=3.14.10"  # CVE-2026-115557
 certifi = ">=2026.10.19"  # GHSA-6q48-6c7w-9gw2 (recommends certifi 2026.10.19+ (no CVE assigned)
 msgpack-python = ">=1.2.3, 1.*"  # GHSA-j586-36cw-2gc2
 setuptools = ">=84.1.0"  # GHSA-xmj3-9gf7-h52w
