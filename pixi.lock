@@ -20,7 +20,7 @@ environments:
     packages:
       linux-64:
       - conda: https://repo.prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-8_kmp_llvm.conda
-      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py312h20c3967_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py312h20c3967_0.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-1.2.1-h505cf86_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-bin-1.2.1-h9908984_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
@@ -203,10 +203,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -290,7 +290,7 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py312h209ec74_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py312h209ec74_0.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-1.2.1-hc8c2fe1_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-bin-1.2.1-hd477307_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
@@ -375,10 +375,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   docs:
     channels:
     - url: https://repo.prefix.dev/conda-forge/
@@ -668,7 +668,7 @@ environments:
     packages:
       linux-64:
       - conda: https://repo.prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-8_kmp_llvm.conda
-      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py312h20c3967_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py312h20c3967_0.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-1.2.1-h505cf86_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-bin-1.2.1-h9908984_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
@@ -835,10 +835,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -909,7 +909,7 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py312h209ec74_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py312h209ec74_0.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-1.2.1-hc8c2fe1_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-bin-1.2.1-hd477307_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
@@ -993,10 +993,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   py313:
     channels:
     - url: https://repo.prefix.dev/conda-forge/
@@ -1006,7 +1006,7 @@ environments:
     packages:
       linux-64:
       - conda: https://repo.prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-8_kmp_llvm.conda
-      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py313hd5f5364_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py313hd5f5364_0.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-1.2.1-h505cf86_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-bin-1.2.1-h9908984_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
@@ -1171,10 +1171,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -1245,7 +1245,7 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py313h82aeca2_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py313h82aeca2_0.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-1.2.1-hc8c2fe1_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-bin-1.2.1-hd477307_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
@@ -1329,10 +1329,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   py314:
     channels:
     - url: https://repo.prefix.dev/conda-forge/
@@ -1342,7 +1342,7 @@ environments:
     packages:
       linux-64:
       - conda: https://repo.prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-8_kmp_llvm.conda
-      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py314h9e666f3_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py314h9e666f3_0.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-1.2.1-h505cf86_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-bin-1.2.1-h9908984_1.conda
       - conda: https://repo.prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
@@ -1509,10 +1509,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -1583,7 +1583,7 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py314hb821551_1.conda
+      - conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py314hb821551_0.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-1.2.1-hc8c2fe1_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-bin-1.2.1-hd477307_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
@@ -1667,10 +1667,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   runtime:
     channels:
     - url: https://repo.prefix.dev/conda-forge/
@@ -1825,10 +1825,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -1962,10 +1962,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   runtime-py313:
     channels:
     - url: https://repo.prefix.dev/conda-forge/
@@ -2118,10 +2118,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -2255,10 +2255,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   runtime-py314:
     channels:
     - url: https://repo.prefix.dev/conda-forge/
@@ -2413,10 +2413,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/noarch/zarr-2.14.2-pyhd8ed1ab_0.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
       win-64:
       - conda: https://repo.prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://repo.prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -2550,10 +2550,10 @@ environments:
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-1.3.2-hfd05255_3.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://repo.prefix.dev/conda-forge/win-64/zstd-1.6.0-h49982e4_0.conda
-      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
-      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
-      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
-      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+      - pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
+      - pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
+      - pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
+      - pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
 packages:
 - conda: https://repo.prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -2585,21 +2585,21 @@ packages:
     - _openmp_mutex >=4.5
   size: 8050
   timestamp: 1788046427177
-- conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py312h20c3967_1.conda
-  sha256: de09ee2d5420c206969190ee327f4a54a82ba2d845d66df36a75e0a973dd625c
-  md5: 6a932ef8f8c9e1cd61348f2747c9ac99
+- conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py312h20c3967_0.conda
+  sha256: 622b4fcc4bd8b674314f1833a4b657b734466a3db8dee73a18b1456652ea4b86
+  md5: de8ed504a059da1ff34629044acbfe5c
   depends:
   - python
   - python_abi 3.12.* *_cp312
   license: LGPL-2.1-or-later
   purls:
-  - pkg:pypi/astroid?source=hash-mapping
+  - pkg:pypi/astroid?source=compressed-mapping
   run_exports: {}
-  size: 572239
-  timestamp: 1794873149753
-- conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py313hd5f5364_1.conda
-  sha256: d1a6a0229053c4db445fd8533ae15e0cbcf4253deef5702b5fc30e3d4c9f735a
-  md5: e55e7d0c0fd207d3a09c6dbdbb73720c
+  size: 602257
+  timestamp: 1796127090673
+- conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py313hd5f5364_0.conda
+  sha256: fa4cb15140f4345d5c6d4568adb6715bd0f6e9092bb1fa14606e96f0ecdcbf39
+  md5: d1c65526ba5eb6aa7cb8f67b464aca45
   depends:
   - python
   - python_abi 3.13.* *_cp313
@@ -2607,11 +2607,11 @@ packages:
   purls:
   - pkg:pypi/astroid?source=hash-mapping
   run_exports: {}
-  size: 582520
-  timestamp: 1794873128143
-- conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.3.4-py314h9e666f3_1.conda
-  sha256: bdeefcc38aed0117f6491599877ac15bb2d6534d5ee8859cef254bdded545877
-  md5: a1544a11f03a07107a5fd780fd76b77e
+  size: 612561
+  timestamp: 1796127099332
+- conda: https://repo.prefix.dev/conda-forge/linux-64/astroid-4.4.0-py314h9e666f3_0.conda
+  sha256: bc02498bb4fd72814e25ac6b6b1062102b61cc11278f8bf872440056ddf67c82
+  md5: 31be4657438ddde7af8e0aedb29f3d89
   depends:
   - python
   - python_abi 3.14.* *_cp314
@@ -2619,8 +2619,8 @@ packages:
   purls:
   - pkg:pypi/astroid?source=hash-mapping
   run_exports: {}
-  size: 610670
-  timestamp: 1794873140811
+  size: 642833
+  timestamp: 1796127093218
 - conda: https://repo.prefix.dev/conda-forge/linux-64/brotli-1.2.1-h505cf86_1.conda
   sha256: 798c1c548204219c36741e061a1bac3db9345b2b5be4530bf78bdd039a781f94
   md5: a7f3124ba39281097cf8fa98531a1c2f
@@ -7838,9 +7838,9 @@ packages:
   run_exports: {}
   size: 24791
   timestamp: 1792622774790
-- conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py312h209ec74_1.conda
-  sha256: abd5113ade697f13c79dd05b6ed5aacfdd960fa5c06c2d427c7c824fe330a069
-  md5: 69cf0968351f430c4d879afa1166b6e2
+- conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py312h209ec74_0.conda
+  sha256: 8c1b5cf5502a29a2a3a08bf9d1d8c19e82700516e7c25eb2cdb96b4478e98b22
+  md5: a0515a7ba91036f85ad6ee142ff99292
   depends:
   - python
   - python_abi 3.12.* *_cp312
@@ -7848,11 +7848,11 @@ packages:
   purls:
   - pkg:pypi/astroid?source=hash-mapping
   run_exports: {}
-  size: 571463
-  timestamp: 1794873180646
-- conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py313h82aeca2_1.conda
-  sha256: 578d82d0eaf8bb799b0d6ab7772fc18ef6dadc5c526704770967f544097efbb5
-  md5: 5091073431fb1a68a1a15cb5ca1ec724
+  size: 600759
+  timestamp: 1796127181857
+- conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py313h82aeca2_0.conda
+  sha256: 7c8b11902257b5f9a1e5da15028f843ec0eea10cfd3e65c1604c1f7cd0ca1d0b
+  md5: eaf8d2b0a5b343a39b4e79a7fa830c52
   depends:
   - python
   - python_abi 3.13.* *_cp313
@@ -7860,11 +7860,11 @@ packages:
   purls:
   - pkg:pypi/astroid?source=hash-mapping
   run_exports: {}
-  size: 582238
-  timestamp: 1794873184335
-- conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.3.4-py314hb821551_1.conda
-  sha256: 367dabc3c0cc19bb9a43f68fae40de170457868d3231ddb2d9f0ea8b498bfe2c
-  md5: dae7ff3e7a1213ff7ab2d7e234246bfe
+  size: 611823
+  timestamp: 1796127177847
+- conda: https://repo.prefix.dev/conda-forge/win-64/astroid-4.4.0-py314hb821551_0.conda
+  sha256: b6ef3ee4b8fb46faa97ec59ab9280745a38e8aed14132c9dcf6718d8a82b9a2d
+  md5: 5f0397cead87403beb72d46f745723d2
   depends:
   - python
   - python_abi 3.14.* *_cp314
@@ -7872,8 +7872,8 @@ packages:
   purls:
   - pkg:pypi/astroid?source=hash-mapping
   run_exports: {}
-  size: 610437
-  timestamp: 1794873178651
+  size: 642072
+  timestamp: 1796127181562
 - conda: https://repo.prefix.dev/conda-forge/win-64/brotli-1.2.1-hc8c2fe1_1.conda
   sha256: 1ae9f55800f9f7aa683a83ca697ce9a52f860a937df9654f502648b976ce365d
   md5: 26100cc9193b0557b38ff07a7672cc07
@@ -10525,19 +10525,19 @@ packages:
     - zstd >=1.6.0,<1.7.0a0
   size: 368181
   timestamp: 1795494307922
-- pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=release%2Fga-4.9#b9cdc73a2e5e83459877fa146160f386198ab5d1
+- pypi: git+https://github.com/MiraGeoscience/geoapps-utils.git?rev=develop#6fc31791c8a9ddfc28e89e07100eaa6975717329
   name: geoapps-utils
-  version: 0.8.0rc2.dev1+b9cdc73
+  version: 0.8.0rc2.dev16+6fc3179
   requires_dist:
-  - geoh5py>=0.14.0rc1,<0.15
+  - geoh5py>=0.14.0rc1,<0.16a0.dev0
   - matplotlib==3.10.*
   - numpy>=2.4.2,<2.5
   - pydantic==2.12.*
   - scipy==1.17.*
   requires_python: '>=3.12,<3.15'
-- pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=release%2Fga-4.9#7106e22d48280193c7769d1655e3043e0d76ffd1
+- pypi: git+https://github.com/MiraGeoscience/geoh5py.git?rev=develop#6e6a6c7f68b49f8c987bf64976d104170ece656a
   name: geoh5py
-  version: 0.14.0rc1
+  version: 0.14.0rc2.dev38+6e6a6c7f
   requires_dist:
   - pillow==13.*
   - defusedxml>=0.7.1,<0.8
@@ -10546,20 +10546,20 @@ packages:
   - psutil>=7.2.2,<7.3
   - pydantic==2.12.*
   requires_python: '>=3.12,<3.15'
-- pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=release%2Fga-4.9#daebf6d82c75b239611ffcc97fc3f747e7683c6d
+- pypi: git+https://github.com/MiraGeoscience/grid-apps.git?rev=develop#f2c908e00ff24a31a4fb213f228019f3c230b8a8
   name: grid-apps
-  version: 0.3.0rc1
+  version: 0.3.0rc2.dev4+f2c908e
   requires_dist:
   - discretize==0.12.*
-  - geoapps-utils>=0.8.0rc1,<0.9
-  - geoh5py>=0.14.0rc1,<0.15
+  - geoapps-utils>=0.8.0rc1,<0.10a0.dev0
+  - geoh5py>=0.14.0rc1,<0.16a0.dev0
   - numpy>=2.4.2,<2.5
   - pydantic==2.12.*
   - scipy==1.17.*
   requires_python: '>=3.12,<3.15'
-- pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=release%2Fga-4.9#5684fded1b82e895ba1fff4cbf358fac1682aca1
+- pypi: git+https://github.com/MiraGeoscience/simpeg.git?rev=develop#3c253fbfef2207489e98917e4e01c0fd72c0263f
   name: mira-simpeg
-  version: 0.26.0.1rc1
+  version: 0.26.0.1rc2.dev3+g3c253fbfe
   requires_dist:
   - geoh5py>=0.14.0b1,==0.14.*
   - discretize>=0.11
