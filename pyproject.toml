@@ -46,10 +46,10 @@ maintainers = [
 
 dependencies = [
     # Mira packages
-    "geoh5py>=0.14.0b1,==0.14.*",
-    "grid-apps>=0.3.0b1,==0.3.*",
-    "geoapps-utils>=0.8.0b1,==0.8.*",
-    "mira-simpeg[dask]>=0.26.0.1b1,==0.26.*",
+    "geoh5py>=0.14.0rc1,==0.14.*",
+    "grid-apps>=0.3.0rc1,==0.3.*",
+    "geoapps-utils>=0.8.0rc1,==0.8.*",
+    "mira-simpeg[dask]>=0.26.0.1rc1,==0.26.*",
     # other direct dependencies
     "bokeh==3.6.*",
     "dask==2026.1.*",
