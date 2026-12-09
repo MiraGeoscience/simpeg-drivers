@@ -47,7 +47,7 @@ repos:
     -   id: relint
         args: [-W]  # to fail on warnings
 -   repo: https://github.com/MiraGeoscience/pre-commit-hooks
-    rev: v1.2.0
+    rev: 4e65c0c1905f8de5552a5b43c3299d6b8600cd4a
     hooks:
     -   id: check-copyright
         files: (^package\.rst|LICENSE|^README(|-dev).rst|^docs/intro\.md|\.py|\.pyi)$
@@ -55,6 +55,12 @@ repos:
         args:
         -   --full-scan-files
         -   intro.md
+    -   id: check-recipe
+    -   id: check-pixi-lock
+        args:
+        -   --pypi-feature=mira-pypi
+        -   --conda-feature=conda-rt
+        -   --strict-pypi
     -   id: prepare-commit-msg
     -   id: check-commit-msg
 -   repo: local
