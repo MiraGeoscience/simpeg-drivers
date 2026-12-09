@@ -34,7 +34,7 @@ jobs:
       package-manager: 'pixi'
       app-name: 'simpeg_drivers'
       python-version: '3.12'
-      pixi-version: 'v0.84.2'
+      pixi-version: 'v0.86.0'
     secrets:
       JFROG_ARTIFACTORY_URL: ${{ secrets.JFROG_ARTIFACTORY_URL }}
       JFROG_ARTIFACTORY_TOKEN: ${{ secrets.JFROG_ARTIFACTORY_TOKEN }}
@@ -47,7 +47,7 @@ jobs:
     with:
       package-manager: 'pixi'
       python-versions: '["3.12", "3.13", "3.14"]'
-      pixi-version: 'v0.84.2'
+      pixi-version: 'v0.86.0'
       pixi-setup-task: 'install'
       os: '["ubuntu-latest", "windows-latest"]'
       cache-number: 1

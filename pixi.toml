@@ -1,6 +1,6 @@
 [workspace]
 name = "simpeg-drivers"
-requires-pixi = ">=0.84.2"
+requires-pixi = ">=0.86.0"
 channels = ["https://repo.prefix.dev/conda-forge"]
 platforms = ["win-64", "linux-64"]
 

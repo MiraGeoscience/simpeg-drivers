@@ -8,7 +8,7 @@ Setup for development
 Prerequisites
 ^^^^^^^^^^^^^
 
-* **Pixi and uv:** Install `Pixi <https://pixi.sh/>`_ 0.84.2 and external
+* **Pixi and uv:** Install `Pixi <https://pixi.sh/>`_ >=0.86 and external
   `uv <https://docs.astral.sh/uv/>`_. Keep both commands on ``PATH``; uv is not
   installed by Pixi.
 * **Git LFS:** This repository uses Git LFS. Follow GitHub's `installation
