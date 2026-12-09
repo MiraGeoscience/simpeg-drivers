@@ -118,7 +118,7 @@ Install `prek <https://prek.j178.dev/>`_ and use the existing hook configuration
     prek install -t prepare-commit-msg -t commit-msg -t pre-commit -f --prepare-hooks
     prek run --all-files
 
-The local pylint hook runs in the locked ``py312`` environment.
+The local pylint hook runs in the ``default`` environment as-is.
 
 Test layout
 ^^^^^^^^^^^
