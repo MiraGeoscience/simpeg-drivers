@@ -100,30 +100,6 @@ include = [
 ]
 version = "0.0.0.dev0"
 
-[dependency-groups]
-dev = [
-    "Pygments",
-    "pylint>=4.0.9",
-    "pytest",
-    "pytest-cov",
-    "pyyaml",
-    "packaging",
-    "requests",
-]
-docs = [
-    "ipywidgets>=7.6.5,==7.*",
-    "jupyter-book==1.*",
-    "jupytext>=1.14,==1.*",
-    "readthedocs-sphinx-ext",
-    "sphinx>=7.4,==7.*",
-    "sphinx-autodoc-typehints",
-    "sphinx-issues",
-    "sphinxcontrib-googleanalytics",
-    "nbconvert>=7.16.4,==7.16.*",
-]
-
-
-
 [tool.poetry.requires-plugins]
 poetry-dynamic-versioning = { version = ">=1.9.1, 1.*", extras = ["plugin"] }
 
