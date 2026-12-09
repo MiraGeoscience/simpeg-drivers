@@ -63,6 +63,20 @@ def setup_plate_sweep(workspace) -> SimPEGGroup:
     return simulation
 
 
+def test_run_trial_ignores_stale_template_geoh5_path(tmp_path):
+    with Workspace.create(tmp_path / "test.geoh5") as ws:
+        template = setup_plate_sweep(ws)
+        template.options = {
+            **template.options,
+            "geoh5": str(tmp_path / "moved_away.geoh5"),
+        }
+        trial = {"background": 0.0, "plate": 500.0}
+
+    PlateSweepDriver.run_trial(trial, tmp_path / "test.geoh5", "trials")
+
+    assert len(list((tmp_path / "trials").glob("*.geoh5"))) == 1
+
+
 def test_sweep(tmp_path):
     workdir = tmp_path / "my_workdir"
 
