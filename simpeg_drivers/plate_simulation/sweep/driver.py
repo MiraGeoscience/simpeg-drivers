@@ -153,9 +153,8 @@ class PlateSweepDriver(Driver):
                 )
             )
 
-            opt_dict = UIJson.from_dict(plate_simulation.options).to_params(
-                workspace=workspace
-            )
+            template = {**plate_simulation.options, "geoh5": workerfile}
+            opt_dict = UIJson.from_dict(template).to_params(workspace=workspace)
             opt_dict["geoh5"] = workspace
             opt_dict["out_group"] = None
             opt_dict["monitoring_directory"] = None
