@@ -41,10 +41,6 @@ on `GEOH5 files <https://mirageoscience-geoh5py.readthedocs-hosted.com/en/stable
 Users will be able to directly leverage the powerful visualization
 capabilities of `Geoscience ANALYST <https://mirageoscience.com/mining-industry-software/geoscience-analyst/>`_.
 
-.. contents:: Table of Contents
-   :local:
-   :depth: 3
-
 Documentation
 ^^^^^^^^^^^^^
 `Online documentation <https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/>`_
@@ -54,29 +50,21 @@ Installation
 ^^^^^^^^^^^^
 **simpeg-drivers** is currently written for Python 3.12 or higher.
 
-Install Conda
--------------
+Development with Pixi
+---------------------
 
-To install **simpeg-drivers**, you need to install **Conda** first.
+Use `Pixi <https://pixi.sh/>`_ >=0.86 to install the locked Conda and PyPI
+dependencies. Install external `uv <https://docs.astral.sh/uv/>`_ and keep both
+commands on ``PATH``. Authenticate with ``pixi auth login mirageoscienceltd.jfrog.io``
+using your own Artifactory credentials, then run::
 
-We recommend to install **Conda** using `miniforge`_.
+  pixi install --locked -e py312
+  pixi run --frozen -e py312 install
+  pixi run --frozen -e py312 test
 
-.. _miniforge: https://github.com/conda-forge/miniforge
-
-Within a conda environment
---------------------------
-
-You can install (or update) a conda environment with all the requires packages to run **simpeg-drivers**.
-To do so you can directly run the **Install_or_Update.bat** file by double left clicking on it.
-
-Install with conda
-------------------
-
-You can install the package using ``conda`` and the ``.lock`` files from a conda prompt:
-
-.. code-block:: bash
-
-  conda env create -n my-env -f environments/[the_desired_env].lock.yml
+Use ``py313`` for Python 3.13, ``py314`` for Python 3.14 (pandas >=2.3.3),
+or ``runtime`` without test tools.
+See `README-dev.rst`_ for dependency updates and hook setup.
 
 Install with PyPI
 -----------------
@@ -138,6 +126,8 @@ License
 ^^^^^^^
 MIT License
 
+Copyright (c) 2023-2026 Mira Geoscience Ltd.
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -166,6 +156,6 @@ Third Party Software notices and/or additional terms and conditions are located 
 
 .. _THIRD_PARTY_SOFTWARE.md: docs/THIRD_PARTY_SOFTWARE.md
 
-Copyright
-^^^^^^^^^
-Copyright (c) 2023-2026 Mira Geoscience Ltd.
+Trademarks
+^^^^^^^^^^
+"Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation.

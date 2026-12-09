@@ -386,7 +386,7 @@ def test_homogeneous_run(
             check_target(output, target_run)
 
             out_group = run_ws.get_entity(driver.out_group.uid)[0]
-            mesh = out_group.get_entity("mesh A")[0]
+            mesh = out_group.get_entity(driver.inversion_mesh.entity.uid)[0]
             petro_model = mesh.get_entity("petrophysical_model")[0]
             assert len(np.unique(petro_model.values)) == 5
 
