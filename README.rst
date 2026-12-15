@@ -2,7 +2,7 @@
 
 
 .. |docs| image:: https://readthedocs.com/projects/mirageoscience-simpeg-drivers/badge/?version=latest
-    :alt: Documentation Status
+        :alt: Documentation Status
     :target: https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/en/latest/?badge=latest
 
 .. |coverage| image:: https://codecov.io/gh/MiraGeoscience/simpeg-drivers/branch/develop/graph/badge.svg
@@ -31,7 +31,7 @@
 
 .. |maintainability| image:: https://api.codeclimate.com/v1/badges/_token_/maintainability
    :target: https://codeclimate.com/github/MiraGeoscience/simpeg-drivers/maintainability
-   :alt: Maintainability
+    :alt: Maintainability
 
 
 simpeg-drivers: run SimPEG inversions on GEOH5 files
@@ -48,73 +48,16 @@ Documentation
 
 Installation
 ^^^^^^^^^^^^
-**simpeg-drivers** is currently written for Python 3.12 or higher.
+**simpeg-drivers** is a Python package published on PyPI and conda-forge.
 
-Development with Pixi
----------------------
+It can be installed in the usual way with ``pip``, ``uv``, or ``conda``::
 
-Use `Pixi <https://pixi.sh/>`_ >=0.86 to install the locked Conda and PyPI
-dependencies. Install external `uv <https://docs.astral.sh/uv/>`_ and keep both
-commands on ``PATH``. Authenticate with ``pixi auth login mirageoscienceltd.jfrog.io``
-using your own Artifactory credentials, then run::
+    pip install simpeg-drivers
+    uv pip install simpeg-drivers
+    conda install -c conda-forge simpeg-drivers
 
-  pixi install --locked -e py312
-  pixi run --frozen -e py312 install
-  pixi run --frozen -e py312 test
-
-Use ``py313`` for Python 3.13, ``py314`` for Python 3.14 (pandas >=2.3.3),
-or ``runtime`` without test tools.
-See `README-dev.rst`_ for dependency updates and hook setup.
-
-Install with PyPI
------------------
-
-You should not install the package from PyPI, as the app requires conda packages to run.
-Still, you can install it in a conda environment without its dependencies (``--no-deps``).
-
-From PyPI
-~~~~~~~~~
-
-To install the **simpeg-drivers** package published on PyPI:
-
-.. code-block:: bash
-
-    pip install -U --no-deps simpeg-drivers
-
-From a Git tag or branch
-~~~~~~~~~~~~~~~~~~~~~~~~
-If the package is not on PiPY yet, you can install it from a Git tag:
-
-.. code-block:: bash
-
-    pip install -U --no-deps --force-reinstall https://github.com/MiraGeoscience/simpeg-drivers/archive/refs/tags/TAG.zip
-
-Or to install the latest changes available on a given Git branch:
-
-.. code-block:: bash
-
-    pip install -U --no-deps --force-reinstall https://github.com/MiraGeoscience/simpeg-drivers/archive/refs/heads/BRANCH.zip
-
-.. note::
-    The ``--force-reinstall`` option is used to make sure the updated version
-    of the sources is installed, and not the cached version, even if the version number
-    did not change. The ``-U`` or ``--upgrade`` option is used to make sure to get the latest version,
-    on not merely reinstall the same version. As the package is aimed to be in a **Conda environment**, the option ``--no-deps`` is used to avoid installing the dependencies with pip, as they will be installed with conda.
-
-From a local copy of the sources
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If you have a git clone of the package sources locally,
-you can install **simpeg-drivers** from the local copy of the sources with:
-
-.. code-block:: bash
-
-    pip install -U --force-reinstall path/to/project_folder_with_pyproject_toml
-
-Or in **editable mode**, so that you can edit the sources and see the effect immediately at runtime:
-
-.. code-block:: bash
-
-    pip install -e -U --force-reinstall path/to/project_folder_with_pyproject_toml
+It can also be installed with ``pip`` or ``uv`` by pointing either to a local source directory
+or to a Git reference (branch or tag). See the pip or uv documentation for details.
 
 Setup for development
 ^^^^^^^^^^^^^^^^^^^^^
