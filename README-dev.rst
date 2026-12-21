@@ -40,9 +40,9 @@ Install and test
 
 The shared lock covers Windows and Linux with multiple Python versions::
 
-    pixi install --locked -e py312
-    pixi run --frozen -e py312 install
-    pixi run --frozen -e py312 test
+    pixi install -e py312
+    pixi run -e py312 install
+    pixi run -e py312 test
 
 The ``install`` task installs this checkout in editable mode without changing
 locked dependencies, then checks package compatibility.
@@ -81,7 +81,7 @@ The separate ``docs`` environment uses Python 3.14 and Jupyter Book 1.
 Fetch the Git LFS documentation images, then build HTML with::
 
     git lfs pull
-    pixi run --frozen --environment docs build-docs
+    pixi run build-docs
 
 The task installs the local package without dependencies, generates ``docs/conf.py``
 from ``docs/_config.yml``, and builds the existing book into ``docs/_build/html``.
