@@ -10,9 +10,7 @@
 
 from __future__ import annotations
 
-import sys
 from functools import cached_property
-from pathlib import Path
 
 import numpy as np
 from geoapps_utils.utils.importing import GeoAppsError
@@ -23,6 +21,7 @@ from simpeg.regularization.pgi import PGIsmallness
 
 from simpeg_drivers.joint.driver import BaseJointDriver
 from simpeg_drivers.joint.joint_petrophysics.options import JointPetrophysicsOptions
+from simpeg_drivers.utils.utils import argument_parser
 
 
 class JointPetrophysicsDriver(BaseJointDriver):
@@ -35,9 +34,6 @@ class JointPetrophysicsDriver(BaseJointDriver):
         self._pgi_regularization: PGIsmallness | None = None
 
         super().__init__(params)
-
-        with fetch_active_workspace(self.workspace, mode="r+"):
-            self.initialize()
 
     @property
     def directives(self):
@@ -53,25 +49,6 @@ class JointPetrophysicsDriver(BaseJointDriver):
                         ],
                     )
                 )
-
-                # TODO: To bring back once we let the classification change
-                # directives_list.append(
-                #     directives.SavePGIModel(
-                #         self.inversion_mesh.entity,
-                #         self.pgi_regularization,
-                #         self.geo_units,
-                #         [driver.params.physical_property for driver in self.drivers],
-                #         transforms=[
-                #             lambda x: np.r_[list(self.geo_units)][self.class_mapping][
-                #                 x.astype(int)
-                #             ],
-                #             maps.InjectActiveCells(
-                #                 self.inversion_mesh.mesh, self.models.active_cells, 0
-                #             ),
-                #         ],
-                #         reference_type=self.params.models.petrophysical_model.entity_type,
-                #     )
-                # )
 
                 self._directives.directive_list = directives_list
 
@@ -100,8 +77,6 @@ class JointPetrophysicsDriver(BaseJointDriver):
                 covariance_type="diag",
                 random_state=1,
             )
-            # TODO: Use the corresponding data_maps from the reference data
-            #  when available to define the means and covariances and weights
             self._gaussian_model.means_ = self.means[self.class_mapping]
             # set phys. prop covariances for each unit
             self._gaussian_model.covariances_ = self.covariances[self.class_mapping]
@@ -150,17 +125,17 @@ class JointPetrophysicsDriver(BaseJointDriver):
     def means(self) -> np.ndarray:
         """
         Means of the Gaussian mixture model.
-
-        TODO: Set the means based on the model units when made available.
         """
+
+        if self.models.reference_model is None:
+            raise GeoAppsError(
+                "A reference model must be set and active on each inversion driver "
+                "to determine the means of the Gaussian mixture model.\n"
+                "Please revise the input options of individual drivers."
+            )
+
         means = []
         for mapping in self.mapping:
-            if self.models.reference_model is None:
-                raise GeoAppsError(
-                    "A reference model must be set and active on each inversion driver "
-                    "to determine the means of the Gaussian mixture model.\n"
-                    "Please revise the input options of individual drivers."
-                )
             model_vec = mapping @ self.models.reference_model
             unit_mean = []
             for uid in self.geo_units:
@@ -176,8 +151,6 @@ class JointPetrophysicsDriver(BaseJointDriver):
     def covariances(self) -> np.ndarray:
         """
         Covariances of the Gaussian mixture model.
-
-        TODO: Set the covariances based on the model units when made available.
         """
         return np.ones((self.n_units, len(self.mapping)))
 
@@ -185,8 +158,6 @@ class JointPetrophysicsDriver(BaseJointDriver):
     def weights(self) -> np.ndarray:
         """
         Weights of the Gaussian mixture model.
-
-        TODO: Set the weights based on the model units when made available.
         """
         weights = []
         volumes = self.inversion_mesh.mesh.cell_volumes[self.models.active_cells]
@@ -236,5 +207,5 @@ class JointPetrophysicsDriver(BaseJointDriver):
 
 
 if __name__ == "__main__":
-    file = Path(sys.argv[1]).resolve()
-    JointPetrophysicsDriver.start_dask_run(file)
+    file, args = argument_parser()
+    JointPetrophysicsDriver.start_dask_run(file, **args)

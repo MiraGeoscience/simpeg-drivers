@@ -1,5 +1,5 @@
 {
-    "version": "0.5.1",
+    "version": "0.0.0",
     "title": "Magnetotellurics (MT) Forward",
     "icon": "surveymagnetotellurics",
     "documentation": "https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/en/latest/",
@@ -95,7 +95,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -125,7 +128,10 @@
             "Vertex",
             "Cell"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Topography",
         "main": true,
         "optional": true,
@@ -203,14 +209,6 @@
         "optional": true,
         "enabled": false,
         "tooltip": "Optionally set the SimPEG group to which results will be saved"
-    },
-    "generate_sweep": {
-        "label": "Generate sweep file",
-        "group": "Python run preferences",
-        "main": true,
-        "value": false,
-        "visible": false,
-        "tooltip": "Generates a file for sweeping parameters instead of running the application"
     },
     "n_workers": null,
     "n_threads": null,

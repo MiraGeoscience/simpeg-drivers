@@ -9,12 +9,16 @@
 # '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
 import logging
+import shutil
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
 from geoh5py.groups import GroupTypeEnum, PropertyGroup
 from geoh5py.objects import CurrentElectrode, Octree, Points
+from geoh5py.ui_json import UIJson
 from geoh5py.workspace import Workspace
+from pandas import read_csv
 from simpeg.directives import UpdateIRLS
 
 from simpeg_drivers.electricals.direct_current.three_dimensions.forward import (
@@ -65,7 +69,7 @@ from tests.utils.targets import check_target, get_inversion_output, get_workspac
 # To test the full run and validate the inversion.
 # Move this file out of the test directory and run.
 
-target_run = {"data_norm": 53.31485005157825, "phi_d": 562, "phi_m": 0.387}
+target_run = {"data_norm": 5.3315e01, "phi_d": 6.0430e02, "phi_m": 2.3450e-02}
 INDUCING_FIELD = (50000.0, 90.0, 0.0)
 
 
@@ -95,7 +99,7 @@ def test_joint_cross_gradient_fwr_run(
         model=ModelOptions(anomaly=0.75, name="model A"),
         active=SyntheticsActiveCellsOptions(name="active A"),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
         params = GravityForwardOptions.build(
             geoh5=geoh5,
@@ -191,15 +195,16 @@ def test_joint_cross_gradient_fwr_run(
 
 def test_joint_cross_gradient_inv_run(
     tmp_path,
-    max_iterations=1,
+    max_iterations=3,
     pytest=True,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if pytest:
-        workpath = (
+        shutil.copy(
             tmp_path.parent
             / "test_joint_cross_gradient_fwr_0"
-            / "inversion_test.ui.geoh5"
+            / "inversion_test.geoh5",
+            tmp_path,
         )
 
     with Workspace(workpath) as geoh5:
@@ -209,8 +214,8 @@ def test_joint_cross_gradient_inv_run(
         origin = None
         for name in [
             "Gravity Forward",
-            "Magnetic Vector Forward",
-            "Direct Current 3D Forward",
+            "Magnetic Forward",
+            "Direct Current (DC) 3D Forward",
         ]:
             group = geoh5.get_entity(name)[0]
             mesh = next(child for child in group.children if isinstance(child, Octree))
@@ -246,7 +251,7 @@ def test_joint_cross_gradient_inv_run(
                     chi_factor=0.8,
                 )
                 drivers.append(GravityInversionDriver(params))
-            elif name == "Direct Current 3D Forward":
+            elif name == "Direct Current (DC) 3D Forward":
                 uncertainties = survey.add_data(
                     {
                         "Uncertainties": {
@@ -307,6 +312,9 @@ def test_joint_cross_gradient_inv_run(
             sens_wts_threshold=1.0,
             percentile=100,
         )
+
+        joint_params.out_group = joint_params.ui_json.to_ui_json_group(workspace=geoh5)
+
     file = joint_params.write_ui_json(tmp_path / "Joint_Inv_run.ui.json")
     driver = JointCrossGradientDriver.start(file)
 
@@ -325,24 +333,79 @@ def test_joint_cross_gradient_inv_run(
     # the scaling from its total misfit.
     np.testing.assert_allclose(
         driver.directives.scale_misfits.scalings,
-        [1.0, 0.755269, 0.5, 0.5, 0.675174],
+        [1.0, 0.434902, 0.125, 0.125, 0.270871],
         atol=1e-3,
     )
     # Check that scaling * chi factor is reflected in data misfit multipliers
     np.testing.assert_allclose(
         driver.data_misfit.multipliers,
-        [0.8, 0.604215, 0.5, 0.5, 0.675174],
+        [0.8, 0.347922, 0.125, 0.125, 0.270871],
         atol=1e-3,
     )
 
-    with Workspace(driver.params.geoh5.h5file):
+    with Workspace(driver.params.geoh5.h5file) as ws:
         output = get_inversion_output(
             driver.params.geoh5.h5file, driver.params.out_group.uid
         )
 
+        # Check that the L2 iterations group was properly added.
+        out_group = ws.get_entity(driver.params.out_group.uid)[0]
+        mvi_group = next(
+            child
+            for child in out_group.children
+            if child.name == "Magnetic Vector (MVI) Inversion"
+        )
+        survey = next(child for child in mvi_group.children if child.name == "survey B")
+
+        assert len(survey.property_groups) == 1
+
         output["data"] = np.hstack(orig_data)
         if pytest:
             check_target(output, target_run)
+
+
+def test_restart_run(tmp_path):
+    shutil.copy(
+        tmp_path.parent / "test_joint_cross_gradient_inv_0" / "Joint_Inv_run.ui.json",
+        tmp_path,
+    )
+    shutil.copy(
+        tmp_path.parent / "test_joint_cross_gradient_inv_0" / "inversion_test.geoh5",
+        tmp_path,
+    )
+    shutil.copy(
+        tmp_path.parent / "test_joint_cross_gradient_inv_0" / "inversion_test.chi",
+        tmp_path,
+    )
+    json_file = tmp_path / "Joint_Inv_run.ui.json"
+
+    # Remember the last iteration
+    out_array = read_csv(
+        tmp_path.parent / "test_joint_cross_gradient_inv_0/inversion_test.out",
+        sep=" ",
+    )
+
+    last_beta = out_array["beta"].iloc[-1]
+    last_phi_d = out_array["phi_d"].iloc[-1]
+    last_phi_m = out_array["phi_m"].iloc[-1]
+
+    uijson = UIJson.read(json_file)
+    uijson.geoh5 = tmp_path / "inversion_test.geoh5"
+    uijson.set_values(max_global_iterations=5)
+    uijson.write(json_file)
+    JointCrossGradientDriver.start(json_file, start_iteration=-2)
+
+    # Read the out file again and check against the previous full run
+    with Workspace(tmp_path / "inversion_test.geoh5") as ws:
+        out_file = ws.get_entity("inversion_test.out")[0]
+        out_array = read_csv(BytesIO(next(iter(out_file.file_bytes.values()))), sep=" ")
+        np.testing.assert_almost_equal(out_array["beta"].iloc[5], last_beta, decimal=1)
+        np.testing.assert_almost_equal(
+            out_array["phi_d"].iloc[5], last_phi_d, decimal=0
+        )
+        np.testing.assert_almost_equal(
+            out_array["phi_m"].iloc[5], last_phi_m, decimal=0
+        )
 
 
 def test_joint_cross_gradient_rotated_run(
@@ -351,12 +414,10 @@ def test_joint_cross_gradient_rotated_run(
     max_iterations=1,
     pytest=True,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if pytest:
         workpath = (
-            tmp_path.parent
-            / "test_joint_cross_gradient_fwr_0"
-            / "inversion_test.ui.geoh5"
+            tmp_path.parent / "test_joint_cross_gradient_fwr_0" / "inversion_test.geoh5"
         )
 
     with Workspace(workpath) as geoh5:
@@ -365,8 +426,8 @@ def test_joint_cross_gradient_rotated_run(
         orig_data = []
         origin = None
         for name in [
-            "Direct Current 3D Forward",
-            "Magnetic Vector Forward",
+            "Direct Current (DC) 3D Forward",
+            "Magnetic Forward",
         ]:
             group = geoh5.get_entity(name)[0]
             mesh = next(child for child in group.children if isinstance(child, Octree))
@@ -397,7 +458,7 @@ def test_joint_cross_gradient_rotated_run(
             data = next(k for k in survey.children if "Iteration_0" in k.name)
             orig_data.append(data.values)
 
-            if name == "Direct Current 3D Forward":
+            if name == "Direct Current (DC) 3D Forward":
                 uncertainties = survey.add_data(
                     {
                         "Uncertainties": {
@@ -451,10 +512,11 @@ def test_joint_cross_gradient_rotated_run(
             group_b_multiplier=1.0,
         )
 
-    with caplog.at_level(logging.WARNING):
-        _ = JointCrossGradientDriver(joint_params)
+        with caplog.at_level(logging.WARNING):
+            driver = JointCrossGradientDriver(joint_params)
+            driver.initialize()
 
-    assert "Some drivers do not have a model" in caplog.text
+        assert "Some drivers do not have a model" in caplog.text
 
     # Add gradient rotation to the mvi driver and check it is used
     params.models.gradient_rotation = gradient_rotation
@@ -469,11 +531,13 @@ def test_joint_cross_gradient_rotated_run(
         group_b=drivers[1].out_group,
         group_b_multiplier=1.0,
         max_global_iterations=max_iterations,
+        reference_model_in_smooth=True,
     )
     joint_driver = JointCrossGradientDriver(joint_params)
-    assert joint_driver.models.gradient_dip is not None
 
     joint_driver.run()
+    assert joint_driver.regularization.objfcts[0].reference_model_in_smooth
+    assert joint_driver.models.gradient_dip is not None
 
 
 if __name__ == "__main__":

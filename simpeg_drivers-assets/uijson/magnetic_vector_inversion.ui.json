@@ -1,5 +1,5 @@
 {
-    "version": "0.5.1",
+    "version": "0.0.0",
     "title": "Magnetic Vector (MVI) Inversion",
     "icon": "surveyairbornemagnetics",
     "documentation": "https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/en/latest/",
@@ -353,6 +353,13 @@
         "property": "",
         "value": 1.0
     },
+    "normalized_residuals": {
+        "label": "Normalized residuals",
+        "group": "Data",
+        "main": true,
+        "value": false,
+        "tooltip": "Whether to normalize the residuals by the uncertainty."
+    },
     "mesh": {
         "group": "Mesh and models",
         "main": true,
@@ -368,7 +375,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -383,7 +393,10 @@
             "Vertex"
         ],
         "main": true,
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "isValue": true,
         "optional": true,
@@ -399,7 +412,10 @@
             "Vertex"
         ],
         "main": true,
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "isValue": true,
         "parent": "mesh",
@@ -414,7 +430,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -430,7 +449,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -446,7 +468,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -462,7 +487,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -494,7 +522,10 @@
             "Vertex",
             "Cell"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Topography",
         "main": true,
         "optional": true,
@@ -535,7 +566,10 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
     },
@@ -548,7 +582,10 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
     },
@@ -561,7 +598,10 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
     },
@@ -574,14 +614,20 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
     },
     "gradient_rotation": {
         "group": "Regularization",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "dataGroupType": [
             "Strike & dip",
             "Dip direction & dip",
@@ -594,9 +640,18 @@
         "parent": "mesh",
         "value": ""
     },
+    "reference_model_in_smooth": {
+        "group": "Regularization",
+        "label": "Reference model in smoothness",
+        "value": false,
+        "tooltip": "Whether to subtract the reference model before computing the smoothness terms (x, y and z). \nThis is useful for preserving sharp contrasts from a reference model"
+    },
     "s_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "Smallness norm",
         "isValue": true,
@@ -614,7 +669,10 @@
     },
     "x_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "X-smoothness norm",
         "isValue": true,
@@ -630,7 +688,10 @@
     },
     "y_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "Y-smoothness norm",
         "isValue": true,
@@ -646,7 +707,10 @@
     },
     "z_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "Z-smoothness norm",
         "isValue": true,
@@ -878,14 +942,6 @@
         "optional": true,
         "enabled": false,
         "tooltip": "Optionally set the SimPEG group to which results will be saved"
-    },
-    "generate_sweep": {
-        "label": "Generate sweep file",
-        "group": "Python run preferences",
-        "main": true,
-        "value": false,
-        "visible": false,
-        "tooltip": "Generates a file for sweeping parameters instead of running the application"
     },
     "n_workers": null,
     "n_threads": null,

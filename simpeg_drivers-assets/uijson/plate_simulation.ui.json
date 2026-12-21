@@ -1,5 +1,5 @@
 {
-    "version": "0.5.1",
+    "version": "0.0.0",
     "title": "Plate Simulation",
     "icon": "maxwellplate",
     "documentation": "https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/en/latest/plate-simulation/simulation.html",
@@ -17,6 +17,12 @@
         "value": "",
         "enabled": true,
         "tooltip": "Forward modelling SimPEG group with at least the topography and survey set"
+    },
+    "use_leroi": {
+        "main": true,
+        "label": "Use LeroiAir",
+        "value": false,
+        "tooltip": "If checked, plate simulation will use LeroiAir to simulate the plate response."
     },
     "name": {
         "main": true,

@@ -16,11 +16,10 @@ from __future__ import annotations
 
 from abc import ABC
 from logging import getLogger
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from geoh5py.data.data_type import ColorMap, DataType
-from geoh5py.groups.property_group import GroupTypeEnum
 from geoh5py.objects import PotentialElectrode
 from matplotlib import colormaps
 from numpy import sqrt
@@ -84,7 +83,7 @@ class DirectivesFactory:
             and self._beta_estimate_by_eigenvalues_directive is None
         ):
             self._beta_estimate_by_eigenvalues_directive = (
-                directives.BetaEstimateMaxDerivative(
+                directives.BetaEstimate_ByEig(
                     beta0_ratio=self.params.cooling_schedule.initial_beta_ratio,
                     random_seed=0,
                 )
@@ -123,10 +122,10 @@ class DirectivesFactory:
         for directive in [
             "vector_inversion_directive",
             "update_irls_directive",
+            "scale_misfits",
             "update_sensitivity_weights_directive",
             "beta_estimate_by_eigenvalues_directive",
             "update_preconditioner_directive",
-            "scale_misfits",
         ]:
             if getattr(self, directive) is not None:
                 directives_list.append(getattr(self, directive))
@@ -149,22 +148,27 @@ class DirectivesFactory:
             if save_directive is not None:
                 directives_list.append(save_directive)
 
-                if (
-                    isinstance(save_directive, directives.SaveDataGeoH5)
-                    and len(save_directive.channels) > 1
-                ):
-                    save_group = directives.SavePropertyGroup(
-                        self.driver.inversion_data.entity,
-                        channels=save_directive.channels,
-                        components=save_directive.components,
-                    )
-                    directives_list.append(save_group)
+                if isinstance(save_directive, directives.SaveDataGeoH5):
+                    if len(save_directive.channels) > 1:
+                        save_group = directives.SavePropertyGroup(
+                            self.driver.inversion_data.entity,
+                            channels=save_directive.channels,
+                            components=save_directive.components,
+                        )
+                        directives_list.append(save_group)
+                    else:
+                        save_group = directives.SaveLPIterationsGroup(
+                            self.driver.inversion_data.entity,
+                            self.driver.directives.update_irls_directive,
+                            components=save_directive.components,
+                        )
+                        directives_list.append(save_group)
 
                 if (
                     isinstance(save_directive, directives.SaveModelGeoH5)
                     and not self.params.forward_only
                 ):
-                    save_model_group = directives.SaveLPModelGroup(
+                    save_model_group = directives.SaveLPIterationsGroup(
                         self.driver.inversion_mesh.entity,
                         self.driver.directives.update_irls_directive,
                     )
@@ -262,6 +266,7 @@ class DirectivesFactory:
             not in [
                 "apparent conductivity",
                 "tdem",
+                "borehole tdem",
                 "tdem 1d",
                 "fdem",
                 "fdem 1d",
@@ -293,6 +298,7 @@ class DirectivesFactory:
                 / f"{self.params.geoh5.h5file.stem}.chi",
                 nested_tiles,
                 target_chi=self.params.cooling_schedule.chi_factor,
+                cooling_factor=self.params.cooling_schedule.cooling_factor,
             )
         return self._scale_misfits
 
@@ -411,10 +417,11 @@ class SaveModelGeoh5Factory(SaveGeoh5Factory):
         active_cells_map = maps.InjectActiveCells(
             inversion_object.mesh, active_cells, np.nan
         )
-        kwargs = {
+        kwargs: dict[str, Any] = {
             "label": "model",
             "association": "CEll",
             "transforms": [active_cells_map, inversion_object.permutation.T],
+            "data_type_attributes": {"mapping": "linear"},
         }
 
         if "magnetic vector" in self.factory_type:
@@ -424,16 +431,9 @@ class SaveModelGeoh5Factory(SaveGeoh5Factory):
                 active_cells_map,
                 inversion_object.permutation.T,
             ]
-            data_type = DataType.find_or_create_type(
-                self.params.geoh5,
-                "FLOAT",
-            )
-            angles = np.linspace(0, 1, 90)
-            colormap = np.c_[angles * 360, colormaps["twilight"](angles) * 255]
-            data_type.color_map = ColorMap(name="twilight.TBL", values=colormap)
+            data_type = self.find_or_create_angle_data_type()
             kwargs["data_type"] = {
                 "": {
-                    1: data_type,
                     2: data_type,
                 }
             }
@@ -445,6 +445,7 @@ class SaveModelGeoh5Factory(SaveGeoh5Factory):
             "magnetotellurics",
             "tipper",
             "tdem",
+            "borehole tdem",
             "tdem 1d",
             "fdem",
             "fdem 1d",
@@ -458,6 +459,8 @@ class SaveModelGeoh5Factory(SaveGeoh5Factory):
             if self.params.models.model_type == ModelTypeEnum.resistivity:
                 kwargs["transforms"].append(lambda x: 1 / x)
 
+            kwargs["data_type_attributes"] = {"mapping": "logarithmic", "scale": "Log"}
+
         if "1d" in self.factory_type or "2d" in self.factory_type:
             ghosts = (
                 np.squeeze(np.asarray(inversion_object.permutation.sum(axis=0))) == 0
@@ -467,6 +470,27 @@ class SaveModelGeoh5Factory(SaveGeoh5Factory):
             kwargs["transforms"].append(lambda x: nn_vals * x)
 
         return kwargs
+
+    def find_or_create_angle_data_type(self) -> DataType:
+        """
+        Look for existing data type for angles in the geoh5 workspace.
+        If not found, create a new data type with a colormap for angles.
+        """
+        for entity_type in self.params.geoh5.types:
+            if (
+                isinstance(entity_type, DataType)
+                and entity_type.name == "Degree angles"
+            ):
+                return entity_type
+
+        data_type = DataType.find_or_create_type(
+            self.params.geoh5, "FLOAT", name="Degree angles"
+        )
+        angles = np.linspace(0, 1, 90)
+        colormap = np.c_[angles * 360, colormaps["twilight"](angles) * 255]
+        data_type.color_map = ColorMap(name="twilight.TBL", values=colormap)
+
+        return data_type
 
 
 class SaveSensitivitiesGeoh5Factory(SaveGeoh5Factory):
@@ -511,6 +535,7 @@ class SaveSensitivitiesGeoh5Factory(SaveGeoh5Factory):
             ] + kwargs["transforms"]
 
         kwargs["label"] = "sensitivities"
+        kwargs["data_type_attributes"] = {"mapping": "logarithmic", "scale": "Log"}
 
         return kwargs
 
@@ -548,18 +573,20 @@ class SaveDataGeoh5Factory(SaveGeoh5Factory):
             data[ordering[:, 0], ordering[:, 1], ordering[:, 2]] = values
             return data
 
+        transforms = []
+        for chan in range(len(channels)):
+            for comp in components:
+                transform = 1 / inversion_object.normalizations[chan][comp]
+
+                if inversion_object.observed[comp]:
+                    transform[np.isnan(inversion_object.observed[comp][chan])] = np.nan
+
+                transforms.append(transform)
+
         kwargs = {
             "data_type": inversion_object.observed_data_types,
             "association": "VERTEX",
-            "transforms": [
-                np.hstack(
-                    [
-                        1 / inversion_object.normalizations[chan][comp]
-                        for chan in range(len(channels))
-                        for comp in components
-                    ],
-                ),
-            ],
+            "transforms": [np.hstack(transforms)],
             "channels": channels,
             "components": components,
             "reshape": reshape,
@@ -587,12 +614,19 @@ class SaveDataGeoh5Factory(SaveGeoh5Factory):
                 **kwargs,
             )
 
+        if name == "Residual" and self.params.normalized_residuals:
+            uncertainties = np.vstack(
+                [k[0] for k in inversion_object.uncertainties.values()]
+            )
+            kwargs["label"] = "NormResiduals"
+            kwargs["transforms"].append(lambda x: x / uncertainties.ravel())
+
         return kwargs
 
     @staticmethod
     def assemble_data_keywords_potential_fields(
         inversion_object=None,
-        name=None,
+        name: str | None = None,
         **kwargs,
     ):
         if name == "Residual":
@@ -611,7 +645,7 @@ class SaveDataGeoh5Factory(SaveGeoh5Factory):
     def assemble_data_keywords_dcip(
         self,
         inversion_object=None,
-        name=None,
+        name: str | None = None,
         **kwargs,
     ):
         components = list(inversion_object.observed)
@@ -628,6 +662,7 @@ class SaveDataGeoh5Factory(SaveGeoh5Factory):
                 kwargs["data_type"] = {
                     components[0]: {"apparent_resistivity": observed.entity_type}
                 }
+            kwargs["data_type_attributes"] = {"mapping": "logarithmic", "scale": "Log"}
 
         if name == "Residual":
             kwargs["label"] = name

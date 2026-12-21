@@ -1,5 +1,5 @@
 {
-    "version": "0.5.1",
+    "version": "0.0.0",
     "title": "Induced Polarization (IP) 2D Forward",
     "icon": "PotentialElectrode",
     "documentation": "https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/en/latest/",
@@ -49,7 +49,7 @@
         "dependencyType": "disabled",
         "main": true,
         "enabled": true,
-        "label": "Easting core cell size (m)",
+        "label": "Horizontal core cell size (m)",
         "value": 25.0
     },
     "v_cell_size": {
@@ -59,7 +59,7 @@
         "dependencyType": "disabled",
         "main": true,
         "enabled": true,
-        "label": "Northing core cell size (m)",
+        "label": "Vertical core cell size (m)",
         "value": 25.0
     },
     "depth_core": {
@@ -112,7 +112,10 @@
     },
     "conductivity_model": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -124,7 +127,10 @@
     },
     "starting_model": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -154,7 +160,10 @@
             "Vertex",
             "Cell"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Topography",
         "main": true,
         "optional": true,
@@ -223,14 +232,6 @@
         "optional": true,
         "enabled": false,
         "tooltip": "Optionally set the SimPEG group to which results will be saved"
-    },
-    "generate_sweep": {
-        "label": "Generate sweep file",
-        "group": "Python run preferences",
-        "main": true,
-        "value": false,
-        "visible": false,
-        "tooltip": "Generates a file for sweeping parameters instead of running the application"
     },
     "n_workers": null,
     "n_threads": null,

@@ -20,8 +20,6 @@ if TYPE_CHECKING:
 
     from simpeg_drivers.options import BaseOptions
 
-# TODO Redesign simpeg factory to avoid pylint arguments-differ complaint
-
 
 class SimPEGFactory(ABC):
     """
@@ -48,6 +46,7 @@ class SimPEGFactory(ABC):
 
     valid_factory_types = [
         "apparent conductivity",
+        "borehole tdem",
         "direct current pseudo 3d",
         "direct current 3d",
         "direct current 2d",

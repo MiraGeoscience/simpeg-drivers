@@ -38,7 +38,7 @@ from tests.utils.targets import check_target, get_inversion_output, get_workspac
 # To test the full run and validate the inversion.
 # Move this file out of the test directory and run.
 
-target_run = {"data_norm": 0.14571066077648995, "phi_d": 14.4, "phi_m": 3940}
+target_run = {"data_norm": 1.3680e-01, "phi_d": 1.0430e02, "phi_m": 1.5360e03}
 
 
 def test_dc_3d_fwr_run(
@@ -63,7 +63,7 @@ def test_dc_3d_fwr_run(
         ),
         model=ModelOptions(background=0.01, anomaly=10.0),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
 
         # Randomly flip order of receivers
@@ -99,9 +99,9 @@ def test_dc_3d_run(
     pytest=True,
     n_lines=3,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if pytest:
-        workpath = tmp_path.parent / "test_dc_3d_fwr_run0" / "inversion_test.ui.geoh5"
+        workpath = tmp_path.parent / "test_dc_3d_fwr_run0" / "inversion_test.geoh5"
 
     with Workspace(workpath) as geoh5:
         components = SyntheticsComponents(geoh5)
@@ -131,6 +131,7 @@ def test_dc_3d_run(
             save_sensitivities=True,
             cooling_rate=1,
             chi_factor=0.5,
+            normalized_residuals=True,
         )
         params.write_ui_json(path=tmp_path / "Inv_run.ui.json")
 
@@ -143,13 +144,26 @@ def test_dc_3d_run(
     output = get_inversion_output(
         driver.params.geoh5.h5file, driver.params.out_group.uid
     )
+
     if geoh5.open():
         output["data"] = potential.values
     if pytest:
         check_target(output, target_run)
 
-    with Workspace(workpath) as geoh5:
-        assert geoh5.get_entity("Iteration_1_sensitivities")[0] is not None
+        with Workspace(workpath) as geoh5:
+            assert geoh5.get_entity("Iteration_1_sensitivities")[0] is not None
+            # Check that the residuals are normalized
+            obs = geoh5.get_entity("Observed_potential")[0]
+            uncert = geoh5.get_entity("Uncertainties_potential")[0]
+            model = geoh5.get_entity("Iteration_1_model")[0]
+            assert model.entity_type.mapping == "logarithmic"
+            pred = geoh5.get_entity("Iteration_1_potential")[0]
+            norm_res = (obs.values - pred.values) / uncert.values
+            np.testing.assert_almost_equal(
+                norm_res,
+                geoh5.get_entity("Iteration_1_potential_NormResiduals")[0].values,
+                decimal=3,
+            )
 
 
 def test_dc_single_line_fwr_run(
@@ -174,7 +188,7 @@ def test_dc_single_line_fwr_run(
         ),
         model=ModelOptions(background=0.01, anomaly=10.0),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
         params = DC3DForwardOptions.build(
             geoh5=geoh5,
@@ -195,7 +209,7 @@ if __name__ == "__main__":
         Path("./"),
         n_electrodes=20,
         n_lines=5,
-        cell_size=(20.0, 20.0, 20.0),
+        cell_size=(5.0, 5.0, 5.0),
         refinement=(4, 4),
     )
 

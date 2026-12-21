@@ -79,7 +79,7 @@ class ActiveCellsOptions(BaseModel):
         arbitrary_types_allowed=True,
     )
     topography_object: Points | Grid2D | None = None
-    topography: FloatData | float | None = None
+    topography: FloatData | IntegerData | float | None = None
     active_model: BooleanData | IntegerData | None = None
 
     @model_validator(mode="before")
@@ -168,12 +168,8 @@ class CoreOptions(Options):
     :param active_cells: Active cell data as either a topography surface/data or a 3D model.
 
     :param out_group: Output group to save results.
-    :param generate_sweep: Generate sweep file instead of running the app.
     """
 
-    # TODO: Refactor to allow frozen True.  Currently params.data_object is
-    # updated after z_from_topo applied in entity_factory.py.  See
-    # simpeg_drivers/components/data.py ln. 127
     model_config = ConfigDict(
         frozen=False,
         arbitrary_types_allowed=True,
@@ -193,14 +189,15 @@ class CoreOptions(Options):
     mesh: Octree | Grid2D | DrapeModel | None = None
     active_cells: ActiveCellsOptions
     compute: ComputeOptions = ComputeOptions()
+    physical_property: str = Field(exclude=True)
     out_group: SimPEGGroup | UIJsonGroup | None = None
-    generate_sweep: bool = False
     workspace_geoh5: Path | None = Field(
         default=None,
         exclude=True,
     )
     # List of deprecated parameters
     deprecations: Deprecations
+    _ui_json_class: ClassVar[type] = SimPEGDriversUIJson
 
     @property
     def components(self) -> list[str]:
@@ -237,32 +234,6 @@ class CoreOptions(Options):
 
         return 4 if self.inversion_type in ["fdem", "tdem"] else 6
 
-    def write_ui_json(self, path: Path) -> Path:
-        """
-        Write UI JSON file.
-
-        TODO: Replace in favor of base Options implementation
-            after geoapps_utils@feature/uijson is merged
-        """
-        ui_json = SimPEGDriversUIJson.read(self.default_ui_json)
-
-        value_dict = self.model_dump(exclude_unset=True)
-
-        def _recursive_flatten(data: dict[str, Any]) -> dict[str, Any]:
-            values: dict[str, Any] = {}
-            for key, val in data.items():
-                if isinstance(val, dict) and getattr(ui_json, key, None) is None:
-                    values.update(_recursive_flatten(val))
-                else:
-                    values[key] = val
-
-            return values
-
-        flatten = _recursive_flatten(value_dict)
-        ui_json.set_values(**flatten)
-
-        return ui_json.write(path)
-
 
 class ModelOptions(BaseModel):
     """
@@ -288,28 +259,28 @@ class ModelOptions(BaseModel):
     )
 
     # Model options
-    starting_model: float | FloatData
-    reference_model: float | FloatData | None = None
-    lower_bound: float | FloatData | None = None
-    upper_bound: float | FloatData | None = None
+    starting_model: float | FloatData | IntegerData
+    reference_model: float | FloatData | IntegerData | None = None
+    lower_bound: float | FloatData | IntegerData | None = None
+    upper_bound: float | FloatData | IntegerData | None = None
 
     # Model values for regularization
-    alpha_s: float | FloatData | None = 1.0
-    length_scale_x: float | FloatData = 1.0
-    length_scale_y: float | FloatData | None = 1.0
-    length_scale_z: float | FloatData = 1.0
+    alpha_s: float | FloatData | IntegerData | None = 1.0
+    length_scale_x: float | FloatData | IntegerData = 1.0
+    length_scale_y: float | FloatData | IntegerData | None = 1.0
+    length_scale_z: float | FloatData | IntegerData = 1.0
     gradient_rotation: PropertyGroup | None = None
 
     # Model values for IRLS
-    s_norm: float | FloatData | None = 0.0
-    x_norm: float | FloatData = 2.0
-    y_norm: float | FloatData | None = 2.0
-    z_norm: float | FloatData = 2.0
+    s_norm: float | FloatData | IntegerData | None = 2.0
+    x_norm: float | FloatData | IntegerData = 2.0
+    y_norm: float | FloatData | IntegerData | None = 2.0
+    z_norm: float | FloatData | IntegerData = 2.0
 
-    _gradient_orientations: list[FloatData] | None = None
+    _gradient_orientations: list[FloatData | IntegerData] | None = None
 
     @property
-    def gradient_direction(self) -> FloatData | None:
+    def gradient_direction(self) -> FloatData | IntegerData | None:
         if self.gradient_orientations is None:
             return None
         return self.gradient_orientations[0]
@@ -335,6 +306,14 @@ class ModelOptions(BaseModel):
 
         return self._gradient_orientations
 
+    def model_post_init(self, __context: Any) -> None:
+        """
+        Post-initialization method.
+        """
+        if self.reference_model is None:
+            self.alpha_s = None
+            self.s_norm = None
+
 
 class ModelTypeEnum(StrEnum):
     conductivity = "Conductivity (S/m)"
@@ -347,7 +326,7 @@ class ConductivityModelOptions(ModelOptions):
     """
 
     model_type: ModelTypeEnum = ModelTypeEnum.conductivity
-    conductivity_model: float | FloatData | None = Field(
+    conductivity_model: float | FloatData | IntegerData | None = Field(
         None,
         validation_alias=AliasChoices("background_conductivity", "conductivity_model"),
     )
@@ -450,6 +429,8 @@ class DrapeModelOptions(BaseModel):
 class EMDataMixin:
     """
     Mixin class to add data and uncertainty access from property groups.
+
+    :param data_object: The data object containing the TDEM data.
     """
 
     data_object: BaseEMSurvey
@@ -519,8 +500,8 @@ class LineSelectionOptions(BaseModel):
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
-    line_id: int | None = None
-    line_object: IntegerData | ReferencedData | None = None
+    line_id: int | None = Field(default=None, exclude=True)
+    line_object: IntegerData | ReferencedData | None = Field(default=None, exclude=True)
     property: ReferencedData | None = None
     value: list[int] | None = None
 
@@ -577,17 +558,18 @@ class BaseInversionOptions(CoreOptions):
 
     :param name: Name of the inversion.
     :param title: Title of the inversion.
-    :param run_command: Command (module name) used to run the application from
-        command line.
-    :param forward_only: If True, only run the forward simulation.
+    :param run_command: Command (module name) used to run the application from command line.
     :param conda_environment: Name of the conda environment used to run the program
-    :param data_object: Data object containing the survey data.
-    :param models: Model options for the inversion.
-    :param regularization: Options specific to the regularization function.
-    :param irls: Options specific to the IRLS (Iteratively Reweighted Least Squares) directive.
-    :param directives: Additional directives to be used in the inversion.
+
     :param cooling_schedule: Options controlling the trade-off schedule between data misfit and model regularization.
+    :param data_object: Data object containing the survey data.
+    :param directives: Additional directives to be used in the inversion.
+    :param forward_only: Whether to run the forward simulation only.
+    :param irls: Options specific to the IRLS (Iteratively Reweighted Least Squares) directive.
+    :param normalized_residuals: Whether to use normalized residuals in the inversion.
+    :param models: Model options for the inversion.
     :param optimization: Options for the optimization algorithm used in the inversion.
+    :param reference_model_in_smooth: Whether to include the reference model in the smoothness term of the regularization.
     :param store_sensitivities: Where to store sensitivities, either in RAM or on disk.
     """
 
@@ -596,20 +578,19 @@ class BaseInversionOptions(CoreOptions):
     )
 
     name: ClassVar[str] = "Inversion"
-
     title: str = "Geophysical inversion"
     run_command: str = "simpeg_drivers.driver"
-
-    forward_only: bool = False
     conda_environment: str = "simpeg_drivers"
 
-    data_object: Points
-    models: ModelOptions
-    irls: IRLSOptions = IRLSOptions()
-    directives: DirectiveOptions = DirectiveOptions()
     cooling_schedule: CoolingSceduleOptions = CoolingSceduleOptions()
+    data_object: Points
+    directives: DirectiveOptions = DirectiveOptions()
+    forward_only: bool = False
+    irls: IRLSOptions = IRLSOptions()
+    normalized_residuals: bool = False
+    models: ModelOptions
     optimization: OptimizationOptions = OptimizationOptions()
-
+    reference_model_in_smooth: bool = False
     store_sensitivities: str = "ram"
 
     @property
@@ -675,11 +656,3 @@ class BaseInversionOptions(CoreOptions):
             data *= np.ones_like(self.component_data(component)[0])
 
         return [data]
-
-
-class IPModelOptions(ConductivityModelOptions):
-    """
-    ModelOptions class with defaulted lower bound.
-    """
-
-    lower_bound: float | FloatData | None = 0

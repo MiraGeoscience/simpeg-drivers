@@ -13,10 +13,10 @@ from collections.abc import Callable
 import numpy as np
 from geoapps_utils.modelling.plates import PlateModel
 from geoapps_utils.utils.locations import gaussian
-from geoh5py.objects import ObjectBase, Points, Surface
+from geoh5py.objects import LargeLoopGroundTEMTransmitters, ObjectBase, Points, Surface
 from geoh5py.shared.utils import fetch_active_workspace
 from grid_apps.octree_creation.options import OctreeOptions
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from simpeg_drivers.options import DrapeModelOptions
 
@@ -56,10 +56,10 @@ class MeshOptions(BaseModel):
     max_distance: float = 100.0
     minimum_level: int = 8
     diagonal_balance: bool = True
-    survey_refinement: list[int] = [4, 6]
-    topography_refinement: list[int] = [0, 0, 1]
-    plate_refinement: list[int] = [4]
-    name: str = "mesh"
+    survey_refinement: list[int] = Field(default=[4, 6], exclude=True)
+    topography_refinement: list[int] = Field(default=[0, 0, 1], exclude=True)
+    plate_refinement: list[int] = Field(default=[4], exclude=True)
+    name: str = Field(default="mesh", exclude=True)
 
     @property
     def cell_size(self) -> tuple[float, float, float]:
@@ -82,16 +82,11 @@ class MeshOptions(BaseModel):
         locs = survey.vertices.copy()
         locs = np.vstack([locs, locs - np.r_[self.cell_size] / 2])
         with fetch_active_workspace(survey.workspace) as geoh5:
-            survey = Points.create(geoh5, vertices=locs)
+            pts_survey = Points.create(geoh5, vertices=locs)
 
         refinements = [
             {
-                "refinement_object": survey,
-                "levels": self.survey_refinement,
-                "horizon": False,
-            },
-            {
-                "refinement_object": survey,
+                "refinement_object": pts_survey,
                 "levels": self.survey_refinement,
                 "horizon": False,
             },
@@ -102,6 +97,17 @@ class MeshOptions(BaseModel):
                 "distance": 1000.0,
             },
         ]
+
+        if (
+            complement := getattr(survey, "complement", None)
+        ) is not None and isinstance(complement, LargeLoopGroundTEMTransmitters):
+            refinements.append(
+                {
+                    "refinement_object": complement,
+                    "levels": [1, 1],
+                    "horizon": False,
+                }
+            )
 
         if plates is not None:
             for plate in plates:
@@ -114,8 +120,8 @@ class MeshOptions(BaseModel):
                 )
 
         octree_params = OctreeOptions(
-            geoh5=survey.workspace,
-            objects=survey,
+            geoh5=pts_survey.workspace,
+            objects=pts_survey,
             u_cell_size=self.u_cell_size,
             v_cell_size=self.v_cell_size,
             w_cell_size=self.w_cell_size,

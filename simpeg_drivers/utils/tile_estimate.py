@@ -19,7 +19,7 @@ from discretize import TreeMesh
 from geoapps_utils.base import Driver, Options
 from geoapps_utils.utils.numerical import fibonacci_series, fit_circle
 from geoh5py.groups import SimPEGGroup, UIJsonGroup
-from pydantic import field_validator
+from pydantic import ConfigDict, field_validator
 from scipy.interpolate import interp1d
 from tqdm import tqdm
 
@@ -40,6 +40,8 @@ class TileParameters(Options):
     """
     Parameters for the tile estimator.
     """
+
+    model_config = ConfigDict(frozen=False, arbitrary_types_allowed=True)
 
     default_ui_json: ClassVar[Path] = assets_path() / "uijson/tile_estimator.ui.json"
     icon: str = "tilelist"
@@ -108,7 +110,7 @@ class TileEstimator(Driver):
                 padding_cells=self.driver.params.padding_cells,
             )
 
-            # Estimate total size in Gb
+            # Estimate total size in GB
             results[count] = float(sim.survey.nD) * mapping.shape[0] * count * 8 * 1e-9
 
         return results
@@ -117,14 +119,11 @@ class TileEstimator(Driver):
         """
         Run the tile estimator.
         """
-        # TODO find out why this is needed. Without I get an error because the
-        # data_object is no longer the parent of tmi_channel.
-        _ = self.driver.inversion  # Triggers creation of something
         results = self.get_results()
 
         logger.info(
             "Estimates:\n%s\n%s",
-            "Tiling \t Total size (Gb) ",
+            "Tiling \t Total size (GB) ",
             "\n".join(f"{key} \t {value:.2e}" for key, value in results.items()),
         )
 
@@ -143,8 +142,6 @@ class TileEstimator(Driver):
             figure = self.plot(results, self.data, optimal)
             figure.savefig(path)
             out_group.add_file(path)
-
-        self.update_monitoring_directory(out_group)
 
         return out_group
 
@@ -221,8 +218,7 @@ class TileEstimator(Driver):
         out_group = self.params.simulation.copy(copy_children=False)
         self.driver.params.compute.tile_spatial = optimal
         self.driver.params.out_group = out_group
-        out_group.options = self.driver.params.serialize()
-        out_group.metadata = None
+        self.driver.params.update_out_group_options()
 
         if self.params.out_group is not None:
             out_group.parent = self.params.out_group
@@ -249,7 +245,7 @@ class TileEstimator(Driver):
         ax.plot(optimal, fun(optimal), "ro")
         ax.set_xlabel("Number of tiles")
         ax.set_aspect(tile_counts.max() / problem_sizes.max())
-        ax.set_ylabel("Est. total size (Gb)")
+        ax.set_ylabel("Est. total size (GB)")
 
         ax2 = plt.subplot(2, 1, 2)
         tiles = tile_locations(

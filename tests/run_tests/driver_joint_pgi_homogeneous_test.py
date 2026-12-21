@@ -19,6 +19,7 @@ from geoapps_utils.modelling.plates import PlateModel, make_plate
 from geoh5py.groups.property_group import GroupTypeEnum, PropertyGroup
 from geoh5py.objects import Octree, Points
 from geoh5py.workspace import Workspace
+from simpeg.regularization import PGIsmallness
 
 from simpeg_drivers.joint.joint_petrophysics.driver import JointPetrophysicsDriver
 from simpeg_drivers.joint.joint_petrophysics.options import JointPetrophysicsOptions
@@ -56,7 +57,7 @@ from tests.utils.targets import check_target, get_inversion_output, get_workspac
 # To test the full run and validate the inversion.
 # Move this file out of the test directory and run.
 
-target_run = {"data_norm": 422.92317507375105, "phi_d": 2920, "phi_m": 417}
+target_run = {"data_norm": 4.2090e02, "phi_d": 6.4090e03, "phi_m": 2.7630e-01}
 INDUCING_FIELD = (50000.0, 90.0, 0.0)
 
 
@@ -101,7 +102,7 @@ def test_homogeneous_fwr_run(
         ),
         active=SyntheticsActiveCellsOptions(name="active A"),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
 
         # Change half the model
@@ -212,10 +213,10 @@ def test_homogeneous_run(
     max_iterations=1,
     use_pytest=True,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if use_pytest:
         workpath = (
-            tmp_path.parent / "test_homogeneous_fwr_run0" / "inversion_test.ui.geoh5"
+            tmp_path.parent / "test_homogeneous_fwr_run0" / "inversion_test.geoh5"
         )
 
     with Workspace(workpath, mode="r+") as geoh5:
@@ -225,7 +226,7 @@ def test_homogeneous_run(
         petrophysics = None
         gradient_rotation = None
 
-        for name in ["Gravity Forward", "Magnetic Vector Forward"]:
+        for name in ["Gravity Forward", "Magnetic Forward"]:
             group = geoh5.get_entity(name)[0]
             mesh = next(child for child in group.children if isinstance(child, Octree))
             survey = next(
@@ -337,23 +338,42 @@ def test_homogeneous_run(
             petrophysical_model=petrophysics,
             initial_beta_ratio=1e2,
             max_global_iterations=max_iterations,
+            reference_model_in_smooth=True,
             max_irls_iterations=1,
         )
         driver = JointPetrophysicsDriver(joint_params)
-
+        driver.initialize()
         with pytest.raises(
             GeoAppsError, match="A reference model must be set and active on each"
         ):
             _ = driver.means
 
         # Re-instate
-        params.models.reference_model = ref_model
-        params.out_group = None
+        params = MagneticInversionOptions.build(
+            geoh5=geoh5,
+            mesh=mesh,
+            topography_object=topography,
+            inducing_field_strength=INDUCING_FIELD[0],
+            inducing_field_inclination=INDUCING_FIELD[1],
+            inducing_field_declination=INDUCING_FIELD[2],
+            data_object=survey,
+            starting_model=ref_model,
+            reference_model=ref_model,
+            tile_spatial=1,
+            tmi_channel=data,
+            tmi_uncertainty=5e0,
+        )
         new_driver = MagneticInversionDriver(params)
         joint_params.group_b = new_driver.out_group
+        joint_params.models.alpha_s = 10.0
         driver = JointPetrophysicsDriver(joint_params)
-
         driver.run()
+
+        assert all(
+            objfct.reference_model_in_smooth
+            for objfct in driver.regularization.objfcts
+            if not isinstance(objfct, PGIsmallness)
+        )
 
     if use_pytest:
         assert driver.regularization.objfcts[-1].gmm.fixed_membership[0, 1] == 1
@@ -366,7 +386,7 @@ def test_homogeneous_run(
             check_target(output, target_run)
 
             out_group = run_ws.get_entity(driver.out_group.uid)[0]
-            mesh = out_group.get_entity("mesh A")[0]
+            mesh = out_group.get_entity(driver.inversion_mesh.entity.uid)[0]
             petro_model = mesh.get_entity("petrophysical_model")[0]
             assert len(np.unique(petro_model.values)) == 5
 

@@ -16,6 +16,7 @@ import cProfile
 import multiprocessing
 import pstats
 import sys
+from argparse import ArgumentParser
 from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -25,8 +26,8 @@ from dask.distributed import Client, LocalCluster, performance_report
 from discretize import TensorMesh, TreeMesh
 from discretize.utils import mesh_utils
 from geoapps_utils import GeoAppsError
-from geoapps_utils.base import Driver, Options
-from geoapps_utils.run import fetch_driver_class_from_string, load_ui_json_as_dict
+from geoapps_utils.base import Driver
+from geoapps_utils.run import fetch_driver_class_from_string
 from geoapps_utils.utils.locations import mask_under_horizon
 from geoapps_utils.utils.numerical import running_mean, traveling_salesman
 from geoh5py import Workspace
@@ -39,7 +40,7 @@ from geoh5py.objects.surveys.electromagnetics.airborne_app_con import (
 )
 from geoh5py.objects.surveys.electromagnetics.base import LargeLoopGroundEMSurvey
 from geoh5py.shared import INTEGER_NDV
-from geoh5py.shared.utils import fetch_active_workspace, mask_by_extent, stringify
+from geoh5py.shared.utils import mask_by_extent
 from grid_apps.utils import octree_2_treemesh
 from scipy.interpolate import interp1d
 from scipy.spatial import ConvexHull, cKDTree
@@ -65,6 +66,10 @@ def mask_vertices_and_cells(
     """
 
     vertex_mask = mask_by_extent(vertices, extent=extent)
+
+    # No vertices are inside the extent, return the array back as is
+    if not np.any(vertex_mask):
+        return vertices, cells
 
     if cells is None:
         return vertices[vertex_mask], None
@@ -490,8 +495,6 @@ def get_containing_cells(
         else:
             locations = data.locations
 
-        inds = mesh.get_containing_cells(locations)
-
         if isinstance(data.entity, LargeLoopGroundEMSurvey):
             line_ind = []
             transmitters = data.entity.transmitters
@@ -502,14 +505,13 @@ def get_containing_cells(
                         transmitters.vertices[cell[1], :],
                     )
                 )
-            inds = np.r_[inds, np.hstack(line_ind)]
+            inds = np.hstack(line_ind)
+        else:
+            inds = mesh.get_containing_cells(locations)
 
     elif isinstance(mesh, TensorMesh):
-        potentials = data.entity.vertices
-        currents = data.entity.current_electrodes.vertices
-        locations = np.unique(np.r_[potentials, currents], axis=0)
-
-        locations = data.drape_locations(np.unique(locations, axis=0))
+        locations = data.drape_locations()
+        locations = np.vstack(locations)
         xi = np.searchsorted(mesh.nodes_x, locations[:, 0]) - 1
         yi = np.searchsorted(mesh.nodes_y, locations[:, -1]) - 1
         inds = xi + yi * mesh.shape_cells[0]
@@ -518,19 +520,6 @@ def get_containing_cells(
         raise TypeError("Mesh must be 'TreeMesh' or 'TensorMesh'")
 
     return np.unique(inds)
-
-
-def cell_size_z(drape_model: DrapeModel) -> np.ndarray:
-    """Compute z cell sizes of drape model."""
-    hz = []
-    for prism in drape_model.prisms:
-        top_z, top_layer, n_layers = prism[2:]
-        bottoms = drape_model.layers[
-            range(int(top_layer), int(top_layer + n_layers)), 2
-        ]
-        z = np.hstack([top_z, bottoms])
-        hz.append(z[:-1] - z[1:])
-    return np.hstack(hz)
 
 
 def active_from_xyz(
@@ -553,7 +542,7 @@ def active_from_xyz(
     locations = mesh.centroids.copy()
 
     if mesh_dim == 2:
-        z_offset = cell_size_z(mesh) / 2.0
+        z_offset = mesh.z_cell_size / 2.0
     else:
         z_offset = mesh.octree_cells["NCells"] * np.abs(mesh.w_cell_size) / 2
 
@@ -653,51 +642,23 @@ def compute_alongline_distance(points: np.ndarray, ordered: bool = True) -> np.n
 
 def get_default_parallelization_params(json_path: Path) -> tuple[int, int]:
     """
-    Get parallelization parameters from a ui_json file.
+    Get parallelization parameters from an ui.json file.
 
     If the number of workers is unset, it is estimated from the number of CPU cores.
 
-    :param json_path: Path to ui_json file.
+    :param json_path: Path to ui.json file.
     :returns: Tuple of parallelization parameters.
     """
-    ui_json = load_ui_json_as_dict(json_path)
+    ui_json = SimPEGDriversUIJson.read(json_path)
+    cpu_count = multiprocessing.cpu_count()
 
-    n_workers = ui_json.get("n_workers", None)
-    n_threads = ui_json.get("n_threads", None)
+    if n_threads := ui_json.n_threads is None:
+        n_threads = 2 if cpu_count < 16 else 4
 
-    if n_workers is None:
-        cpu_count = multiprocessing.cpu_count()
-
-        if cpu_count < 16:
-            n_threads = n_threads or 2
-        else:
-            n_threads = n_threads or 4
-
+    if n_workers := ui_json.n_workers is None:
         n_workers = cpu_count // n_threads
 
     return n_workers, n_threads
-
-
-def validate_out_group(options: Options) -> SimPEGGroup:
-    """
-    Validate or create a SimPEGGroup to store results.
-
-    :param out_group: Output group from selection.
-    """
-    if isinstance(options.out_group, SimPEGGroup):
-        return options.out_group
-
-    with fetch_active_workspace(options.geoh5, mode="r+"):
-        out_group = SimPEGGroup.create(
-            options.geoh5,
-            name=options.title,
-        )
-        out_group.entity_type.name = options.title
-        options = options.model_copy(update={"out_group": out_group})
-        out_group.options = stringify(options.input_file.ui_json)
-        out_group.metadata = None
-
-    return out_group
 
 
 def start_dask_run(
@@ -705,45 +666,59 @@ def start_dask_run(
     json_path: Path,
     n_workers: int | None = None,
     n_threads: int | None = None,
-):
+    generate_report: bool = False,
+    start_iteration: int = -1,
+) -> Driver:
     """
     Runs an application with Dask optimization.
 
+    :param class_type: Class type to run the application with.
     :param json_path: Path to input file (.ui.json) for the application.
     :param n_workers: Number of workers to use.
     :param n_threads: Number of threads to use.
+    :param generate_report: Flag to indicate whether to generate a performance report.
+    :param start_iteration: Iteration to warm-start the inversion if possible.
     """
-    ui_json = load_ui_json_as_dict(json_path)
-
-    n_workers = ui_json.get("n_workers", n_workers)
-    n_threads = ui_json.get("n_threads", n_threads)
-    save_report = ui_json.get("performance_report", False)
-
-    if (n_workers is not None and n_workers > 1) or n_threads is not None:
-        cluster = LocalCluster(
-            processes=True,
-            n_workers=n_workers,
-            threads_per_worker=n_threads,
-        )
-    else:
-        cluster = None
-
+    ui_json = SimPEGDriversUIJson.read(json_path)
+    n_workers = ui_json.n_workers or n_workers
+    n_threads = ui_json.n_threads or n_threads
+    save_report = ui_json.performance_report or generate_report
     profiler = cProfile.Profile()
     profiler.enable()
 
-    with (
-        cluster.get_client()
-        if cluster is not None
-        else contextlib.nullcontext() as context_client
-    ):
-        # Full run
+    try:
         with (
-            performance_report(filename=json_path.parent / "dask_profile.html")
-            if (save_report and isinstance(context_client, Client))
-            else contextlib.nullcontext()
+            LocalCluster(
+                processes=True,
+                n_workers=n_workers,
+                threads_per_worker=n_threads,
+            )
+            if ((n_workers is not None and n_workers > 1) and n_threads is not None)
+            else contextlib.nullcontext() as cluster
         ):
-            class_type.start(json_path)
-            sys.stdout.close()
+            with (
+                cluster.get_client()
+                if isinstance(cluster, LocalCluster)
+                else contextlib.nullcontext() as context_client
+            ):
+                with (
+                    performance_report(filename=json_path.parent / "dask_profile.html")
+                    if (save_report and isinstance(context_client, Client))
+                    else contextlib.nullcontext()
+                ):
+                    driver = class_type.start(
+                        json_path, start_iteration=start_iteration
+                    )
+
+                    if isinstance(context_client, Client) and hasattr(
+                        driver, "data_misfit"
+                    ):
+                        context_client.cancel(driver.data_misfit.objfcts)
+
+                    sys.stdout.close()
+
+    except TimeoutError:
+        pass
 
     profiler.disable()
 
@@ -755,12 +730,12 @@ def start_dask_run(
             ps.sort_stats("cumulative")
             ps.print_stats()
 
+    return driver
+
 
 def driver_class_from_name(name: str, forward_only: bool = False) -> type[Driver]:
     """
     Get the driver class from the inversion type name.
-
-    TODO: Only for backward compatibility. To be deprecated in future versions.
 
     :param name: The inversion type name.
     :param forward_only: Whether to forward only the forward operators.
@@ -815,3 +790,20 @@ def driver_class_from_dict(data: dict) -> type[Driver]:
         "Could not find a driver for the given 'inversion_type' or 'run_command' parameter. "
         "Please review the 'run_command' in the UI JSON."
     )
+
+
+def argument_parser() -> tuple:
+    parser = ArgumentParser(
+        prog="simpeg_drivers.driver",
+        description="Launch a forward or inversion driver for simpeg.",
+    )
+
+    parser.add_argument("file", type=Path)
+    parser.add_argument("-i", "--start_iteration", type=int, required=False, default=-1)
+    parser.add_argument("-w", "--n_workers", type=int, required=False, default=None)
+    parser.add_argument("-t", "--n_threads", type=int, required=False, default=None)
+    parser.add_argument("-r", "--generate_report", action="store_true")
+
+    arguments = vars(parser.parse_args())
+
+    return arguments.pop("file"), arguments

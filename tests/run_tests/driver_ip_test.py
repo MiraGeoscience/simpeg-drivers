@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 from geoh5py.workspace import Workspace
 
 from simpeg_drivers.electricals.induced_polarization.three_dimensions.forward import (
@@ -37,7 +38,7 @@ from tests.utils.targets import check_target, get_inversion_output, get_workspac
 # To test the full run and validate the inversion.
 # Move this file out of the test directory and run.
 
-target_run = {"data_norm": 0.004782189506580897, "phi_d": 571, "phi_m": 1.55e-06}
+target_run = {"data_norm": 4.6608e-03, "phi_d": 2.4880e01, "phi_m": 1.9730e00}
 
 
 def test_ip_3d_fwr_run(
@@ -62,7 +63,7 @@ def test_ip_3d_fwr_run(
         ),
         model=ModelOptions(background=1e-6, anomaly=1e-1),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
         params = IP3DForwardOptions.build(
             geoh5=geoh5,
@@ -83,14 +84,19 @@ def test_ip_3d_run(
     pytest=True,
     n_lines=3,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if pytest:
-        workpath = tmp_path.parent / "test_ip_3d_fwr_run0" / "inversion_test.ui.geoh5"
+        workpath = tmp_path.parent / "test_ip_3d_fwr_run0" / "inversion_test.geoh5"
 
     with Workspace(workpath) as geoh5:
         potential = geoh5.get_entity("Iteration_0_chargeability")[0]
         mesh = geoh5.get_entity("mesh")[0]
         topography = geoh5.get_entity("topography")[0]
+
+        # Test conductivity model as IntegerData
+        conductivity_model = mesh.add_data(
+            {"conductivity": {"values": np.full(mesh.n_cells, 1e2, dtype=int)}}
+        )
 
         # Run the inverse
         params = IP3DInversionOptions.build(
@@ -98,7 +104,7 @@ def test_ip_3d_run(
             mesh=mesh,
             topography_object=topography,
             data_object=potential.parent,
-            conductivity_model=1e2,
+            conductivity_model=conductivity_model,
             model_type="Resistivity (Ohm-m)",
             reference_model=1e-6,
             starting_model=1e-6,
@@ -135,7 +141,7 @@ if __name__ == "__main__":
         Path("./"),
         n_electrodes=20,
         n_lines=5,
-        cell_size=(20.0, 20.0, 20.0),
+        cell_size=(5.0, 5.0, 5.0),
         refinement=(4, 4),
     )
     test_ip_3d_run(

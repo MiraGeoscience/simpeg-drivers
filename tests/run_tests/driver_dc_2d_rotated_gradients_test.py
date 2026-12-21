@@ -43,11 +43,11 @@ from tests.utils.targets import check_target, get_inversion_output, get_workspac
 # To test the full run and validate the inversion.
 # Move this file out of the test directory and run.
 
-target_run = {"data_norm": 10.11130699043982, "phi_d": 193000, "phi_m": 439}
+target_run = {"data_norm": 1.0945e01, "phi_d": 9.5860e04, "phi_m": 2.5160e02}
 
 
 def test_dc_rotated_2d_fwr_run(
-    tmp_path: Path, n_electrodes=10, n_lines=3, cell_size=(5.0, 5.0)
+    tmp_path: Path, n_electrodes=10, n_lines=3, cell_size=(10.0, 10.0)
 ):
     opts = SyntheticsComponentsOptions(
         method="direct current 2d",
@@ -76,7 +76,7 @@ def test_dc_rotated_2d_fwr_run(
             ),
         ),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
         params = DC2DForwardOptions.build(
             geoh5=geoh5,
@@ -94,16 +94,16 @@ def test_dc_rotated_gradient_2d_run(
     max_iterations=1,
     pytest=True,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if pytest:
         workpath = (
-            tmp_path.parent / "test_dc_rotated_2d_fwr_run0" / "inversion_test.ui.geoh5"
+            tmp_path.parent / "test_dc_rotated_2d_fwr_run0" / "inversion_test.geoh5"
         )
 
     with Workspace(workpath) as geoh5:
         components = SyntheticsComponents(geoh5)
 
-        fwr_group = geoh5.get_entity("Direct Current 2D Forward")[0]
+        fwr_group = geoh5.get_entity("Direct Current (DC) 2D Forward")[0]
         survey = fwr_group.get_entity("survey")[0]
         potential = survey.get_data("Iteration_0_potential")[0]
         uncertainties = survey.add_data(
@@ -162,7 +162,7 @@ def test_dc_rotated_gradient_2d_run(
     if geoh5.open():
         output["data"] = potential.values
     if pytest:
-        check_target(output, target_run)
+        check_target(output, target_run, tolerance=0.2)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ from typing import ClassVar
 from geoapps_utils.base import Options
 from geoh5py.groups import SimPEGGroup, UIJsonGroup
 from geoh5py.shared.utils import fetch_active_workspace
+from pydantic import model_validator
 
 from simpeg_drivers import assets_path
 from simpeg_drivers.options import BaseForwardOptions
@@ -49,6 +50,18 @@ class PlateSimulationOptions(Options):
     mesh: MeshOptions
     model: ModelOptions
     simulation: SimPEGGroup | UIJsonGroup
+    use_leroi: bool = False
+
+    _ui_json_class: ClassVar[type[SimPEGDriversUIJson]] = SimPEGDriversUIJson
+
+    @model_validator(mode="before")
+    @classmethod
+    def use_leroi_em_only(cls, data) -> dict:
+        run_command = data["simulation"].options["run_command"]
+        is_tem = "time_domain.forward" in run_command
+        use_leroi = data.get("use_leroi", False) and is_tem
+        data["use_leroi"] = use_leroi
+        return data
 
     def simulation_parameters(self) -> BaseForwardOptions:
         """

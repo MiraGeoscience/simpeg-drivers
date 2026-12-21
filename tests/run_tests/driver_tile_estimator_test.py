@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+from geoh5py.groups import RootGroup, SimPEGGroup
 
 from simpeg_drivers.potential_fields.magnetic_scalar.inversion import (
     MagneticInversionDriver,
@@ -53,7 +54,7 @@ def test_tile_estimator_run(
         ),
         model=ModelOptions(anomaly=0.05),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
         tmi_channel = components.survey.add_data(
             {
@@ -72,20 +73,29 @@ def test_tile_estimator_run(
             starting_model=components.model,
         )
 
-    driver = MagneticInversionDriver(params)
-    tile_params = TileParameters(geoh5=geoh5, simulation=driver.out_group)
-    estimator = TileEstimator(tile_params)
+        driver = MagneticInversionDriver(params)
+        tile_params = TileParameters(geoh5=geoh5, simulation=driver.out_group)
+        tile_params.out_group = tile_params.ui_json.to_ui_json_group(workspace=geoh5)
+
+    uijson = tile_params.write_ui_json(tmp_path / "tile_estimator.ui.json")
+
+    estimator = TileEstimator.start(uijson)
+    assert len(estimator.get_results(max_tiles=32)) == 8
 
     with geoh5.open():
-        assert len(estimator.get_results(max_tiles=32)) == 8
-        simpeg_group = estimator.run()
+        simpeg_group = next(
+            group
+            for group in geoh5.groups
+            if isinstance(group, SimPEGGroup)
+            and not isinstance(group.parent, RootGroup)
+        )
         driver = simpeg_group_to_driver(simpeg_group, geoh5)
 
     assert driver.inversion_type == "magnetic scalar"
     assert driver.params.compute.tile_spatial == 3
     assert (
-        len(simpeg_group.children) == 2
-        and simpeg_group.children[0].name == "tile_estimator.png"
+        len(estimator.out_group.children) == 3
+        and estimator.out_group.children[1].name == "tile_estimator.png"
     )
 
 

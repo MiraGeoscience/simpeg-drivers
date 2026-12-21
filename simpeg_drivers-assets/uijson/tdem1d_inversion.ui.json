@@ -1,5 +1,5 @@
 {
-    "version": "0.5.1",
+    "version": "0.0.0",
     "title": "Time-domain EM (TEM) 1D Inversion",
     "icon": "surveyairborneem",
     "documentation": "https://mirageoscience-simpeg-drivers.readthedocs-hosted.com/en/latest/",
@@ -78,7 +78,7 @@
         "main": true,
         "enabled": true,
         "label": "Vertical core cell size (m)",
-        "value": 25.0
+        "value": 10.0
     },
     "depth_core": {
         "min": 0.0,
@@ -86,12 +86,12 @@
         "main": true,
         "enabled": true,
         "label": "Depth of core (m)",
-        "value": 500.0
+        "value": 100.0
     },
     "horizontal_padding": {
         "visible": false,
         "label": "Vertical padding (m)",
-        "value": 0.0
+        "value": 100.0
     },
     "vertical_padding": {
         "min": 0.0,
@@ -99,7 +99,7 @@
         "main": true,
         "dependencyType": "disabled",
         "label": "Vertical padding (m)",
-        "value": 1000.0
+        "value": 100.0
     },
     "expansion_factor": {
         "main": true,
@@ -111,7 +111,10 @@
         "group": "Mesh and models",
         "main": true,
         "label": "Mesh",
-        "meshType": "{4ea87376-3ece-438b-bf12-3479733ded46}",
+        "meshType": [
+            "{c94968ea-cf7d-11eb-b8bc-0242ac130003}",
+            "{4ea87376-3ece-438b-bf12-3479733ded46}"
+        ],
         "value": "",
         "optional": true,
         "enabled": false,
@@ -133,7 +136,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "main": true,
         "isValue": true,
@@ -147,7 +153,10 @@
             "Cell",
             "Vertex"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "main": true,
         "group": "Mesh and models",
         "isValue": true,
@@ -161,7 +170,10 @@
     "lower_bound": {
         "association": "Cell",
         "main": true,
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "isValue": true,
         "parent": "mesh",
@@ -174,7 +186,10 @@
     "upper_bound": {
         "association": "Cell",
         "main": true,
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Mesh and models",
         "isValue": true,
         "parent": "mesh",
@@ -205,7 +220,10 @@
             "Vertex",
             "Cell"
         ],
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Topography",
         "main": true,
         "optional": true,
@@ -229,7 +247,10 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
     },
@@ -242,7 +263,10 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
     },
@@ -256,14 +280,26 @@
         "isValue": true,
         "parent": "mesh",
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "property": "",
         "enabled": true
+    },
+    "reference_model_in_smooth": {
+        "group": "Regularization",
+        "label": "Reference model in smoothness",
+        "value": false,
+        "tooltip": "Whether to subtract the reference model before computing the smoothness terms (x, y and z). \nThis is useful for preserving sharp contrasts from a reference model"
     },
     "gradient_rotation": "",
     "s_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "Smallness norm",
         "isValue": true,
@@ -281,7 +317,10 @@
     },
     "x_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "Lateral-smoothness norm",
         "isValue": true,
@@ -298,7 +337,10 @@
     "y_norm": "",
     "z_norm": {
         "association": "Cell",
-        "dataType": "Float",
+        "dataType": [
+            "Float",
+            "Integer"
+        ],
         "group": "Sparse/blocky model",
         "label": "Vertical-smoothness norm",
         "isValue": true,
@@ -402,7 +444,7 @@
     "cooling_rate": {
         "group": "Optimization",
         "label": "Iterations per beta",
-        "value": 2,
+        "value": 1,
         "min": 1,
         "LineEdit": false,
         "max": 10,
@@ -541,14 +583,6 @@
         "optional": true,
         "enabled": false,
         "tooltip": "Optionally set the SimPEG group to which results will be saved"
-    },
-    "generate_sweep": {
-        "label": "Generate sweep file",
-        "group": "Python run preferences",
-        "main": true,
-        "value": false,
-        "visible": false,
-        "tooltip": "Generates a file for sweeping parameters instead of running the application"
     },
     "n_workers": null,
     "n_threads": null,

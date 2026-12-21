@@ -35,7 +35,12 @@ def get_inversion_output(h5file: str | Workspace, inversion_group: str | UUID):
         ) from exc
 
     outfile = next(file for file in group.children if ".out" in file.name)
-    out = list(outfile.file_bytes.decode("utf-8").replace("\r", "").split("\n"))[:-1]
+    out = list(
+        next(iter(outfile.file_bytes.values()))
+        .decode("utf-8")
+        .replace("\r", "")
+        .split("\n")
+    )[:-1]
     cols = out.pop(0).split(" ")
     out = [[string_to_numeric(k) for k in elem.split(" ")] for elem in out]
     out = dict(zip(cols, list(map(list, zip(*out, strict=True))), strict=True))
@@ -51,7 +56,7 @@ def check_target(output: dict, target: dict, tolerance=0.05):
     :param tolerance: Tolerance between output and target measured as: |a-b|/b
     """
     print(
-        f"Output: 'data_norm': {np.linalg.norm(output['data'])}, 'phi_d': {output['phi_d'][-1]}, 'phi_m': {output['phi_m'][-1]}"
+        f"Output: 'data_norm': {np.linalg.norm(output['data']):.4e}, 'phi_d': {output['phi_d'][-1]:.4e}, 'phi_m': {output['phi_m'][-1]:.4e}"
     )
     print(f"Target: {target}")
 

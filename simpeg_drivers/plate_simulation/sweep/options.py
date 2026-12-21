@@ -69,6 +69,8 @@ class SweepOptions(Options):
     sweeps: list[ParamSweep]
     workdir: Path = Path("./simulations")
 
+    _ui_json_class: ClassVar[type[SimPEGDriversUIJson]] = SimPEGDriversUIJson
+
     @field_validator("workdir", mode="before")
     @classmethod
     def workdir_optional(cls, value):
@@ -157,12 +159,7 @@ class SweepOptions(Options):
 
         with fetch_active_workspace(workspace, mode="r") as ws:
             data = ifile.to_params(workspace=ws, validate=False)
-            exceptions = list(Options.model_fields) + [
-                "version",
-                "icon",
-                "documentation",
-            ]
-            # TODO: add these to the Options fields with empty string defaults.
+            exceptions = list(Options.model_fields)
             out = {}
             for k, v in data.items():
                 if k in exceptions:

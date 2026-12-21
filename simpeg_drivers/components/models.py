@@ -152,14 +152,17 @@ class InversionModelCollection:
         permutation = self.driver.inversion_mesh.permutation
         self.edit_ndv_model(permutation.T @ active_cells)
         self.remove_air(active_cells)
-        self.driver.inversion_mesh.entity.add_data(
-            {
-                "active_cells": {
-                    "values": permutation.T @ active_cells,
-                    "primitive_type": "boolean",
+
+        if not self.driver.inversion_mesh.entity.get_data("active_cells"):
+            self.driver.inversion_mesh.entity.add_data(
+                {
+                    "active_cells": {
+                        "values": permutation.T @ active_cells,
+                        "primitive_type": "boolean",
+                    }
                 }
-            }
-        )
+            )
+
         self._active_cells = active_cells
 
     @property
@@ -174,6 +177,8 @@ class InversionModelCollection:
                 mstart = 1 / mstart
 
             mstart = np.log(mstart)
+        elif np.all(mstart == 0):
+            mstart += 1e-8  # To avoid nan in beta estimator
 
         if self.is_vector:
             field_vecs = dip_azimuth2cartesian(
@@ -219,7 +224,7 @@ class InversionModelCollection:
             return mref
 
         if mref is None or (self.is_sigma and all(mref == 0)):
-            self.driver.params.alpha_s = 0.0
+            self.driver.params.models.alpha_s = 0.0
 
             return None
 

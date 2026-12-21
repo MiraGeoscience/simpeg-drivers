@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import shutil
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +21,9 @@ from dask.distributed import LocalCluster, performance_report
 from geoh5py.groups import PropertyGroup
 from geoh5py.groups.property_group import GroupTypeEnum
 from geoh5py.objects import Curve
+from geoh5py.ui_json import UIJson
 from geoh5py.workspace import Workspace
+from pandas import read_csv
 from simpeg.utils.mat_utils import cartesian2amplitude_dip_azimuth
 
 from simpeg_drivers.components.factories import DirectivesFactory
@@ -46,7 +50,7 @@ from tests.utils.targets import check_target, get_inversion_output, get_workspac
 # To test the full run and validate the inversion.
 # Move this file out of the test directory and run.
 
-target_mvi_run = {"data_norm": 177.6657250156235, "phi_d": 15.6, "phi_m": 0.0556}
+target_mvi_run = {"data_norm": 1.7767e02, "phi_d": 1.0400e02, "phi_m": 4.9100e-02}
 
 
 def test_magnetic_vector_fwr_run(
@@ -72,7 +76,7 @@ def test_magnetic_vector_fwr_run(
         ),
         model=ModelOptions(anomaly=0.05),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
 
         # Unitest dealing with Curve
@@ -101,16 +105,15 @@ def test_magnetic_vector_fwr_run(
 def test_magnetic_vector_run(
     tmp_path: Path,
     caplog,
-    max_iterations=5,
+    max_iterations=3,
     upper_bound=2.5e-3,
     pytest=True,
 ):
-    workpath = tmp_path / "inversion_test.ui.geoh5"
+    workpath = tmp_path / "inversion_test.geoh5"
     if pytest:
-        workpath = (
-            tmp_path.parent
-            / "test_magnetic_vector_fwr_run0"
-            / "inversion_test.ui.geoh5"
+        shutil.copy(
+            tmp_path.parent / "test_magnetic_vector_fwr_run0" / "inversion_test.geoh5",
+            tmp_path,
         )
 
     with Workspace(workpath) as geoh5:
@@ -154,9 +157,10 @@ def test_magnetic_vector_run(
                 lower_bound=1e-6,
                 upper_bound=upper_bound,
                 max_global_iterations=max_iterations,
-                initial_beta_ratio=5e-2,
+                initial_beta_ratio=2e0,
+                normalized_residuals=True,
             )
-        params.write_ui_json(path=tmp_path / "Inv_run.ui.json")
+            params.write_ui_json(path=tmp_path / "Inv_run.ui.json")
         if caplog:
             assert "Deprecated field 'lower_bound' will be ignored." in caplog.text
 
@@ -179,12 +183,61 @@ def test_magnetic_vector_run(
             assert np.nanmin(model.values) <= 2e-5
             assert np.isclose(driver.inversion.opt.upper[0], upper_bound)
 
-            out_group = run_ws.get_entity("Magnetic Vector Inversion")[0]
+            out_group = run_ws.get_entity("Magnetic Vector (MVI) Inversion")[0]
             mesh = out_group.get_entity("mesh")[0]
             assert len(mesh.property_groups) == 5
-            assert len(mesh.fetch_property_group("LP models").properties) == 6
+            assert len(mesh.fetch_property_group("LP iterations").properties) == 6
 
             check_target(output, target_mvi_run)
+
+            # Check that the residuals are normalized
+            obs = run_ws.get_entity("Observed_tmi")[0]
+            uncert = run_ws.get_entity("Uncertainties_tmi")[0]
+            pred = run_ws.get_entity("Iteration_1_tmi")[0]
+            norm_res = (obs.values - pred.values) / uncert.values
+            np.testing.assert_almost_equal(
+                norm_res,
+                run_ws.get_entity("Iteration_1_tmi_NormResiduals")[0].values,
+                decimal=3,
+            )
+
+
+def test_restart_run(tmp_path):
+    shutil.copy(
+        tmp_path.parent / "test_magnetic_vector_run0" / "Inv_run.ui.json", tmp_path
+    )
+    shutil.copy(
+        tmp_path.parent / "test_magnetic_vector_run0" / "inversion_test.geoh5",
+        tmp_path,
+    )
+    json_file = tmp_path / "Inv_run.ui.json"
+
+    # Remember the last iteration
+    out_array = read_csv(
+        tmp_path.parent / "test_magnetic_vector_run0/inversion_test.out", sep=" "
+    )
+
+    last_beta = out_array["beta"].iloc[-1]
+    last_phi_d = out_array["phi_d"].iloc[-1]
+    last_phi_m = out_array["phi_m"].iloc[-1]
+
+    uijson = UIJson.read(json_file)
+    uijson.geoh5 = tmp_path / "inversion_test.geoh5"
+    uijson.set_values(max_global_iterations=5)
+    uijson.write(json_file)
+    MagneticVectorInversionDriver.start(json_file, start_iteration=-3)
+
+    # Read the out file again and check against the previous full run
+    with Workspace(tmp_path / "inversion_test.geoh5") as ws:
+        out_file = ws.get_entity("inversion_test.out")[0]
+        out_array = read_csv(BytesIO(next(iter(out_file.file_bytes.values()))), sep=" ")
+        np.testing.assert_almost_equal(out_array["beta"].iloc[3], last_beta, decimal=1)
+        np.testing.assert_almost_equal(
+            out_array["phi_d"].iloc[3], last_phi_d, decimal=1
+        )
+        np.testing.assert_almost_equal(
+            out_array["phi_m"].iloc[3], last_phi_m, decimal=1
+        )
 
 
 def test_magnetic_vector_reference(
@@ -210,7 +263,7 @@ def test_magnetic_vector_reference(
         ),
         model=ModelOptions(anomaly=0.05),
     )
-    with get_workspace(tmp_path / "inversion_test.ui.geoh5") as geoh5:
+    with get_workspace(tmp_path / "inversion_test.geoh5") as geoh5:
         components = SyntheticsComponents(geoh5, options=opts)
 
         tmi = components.survey.add_data(

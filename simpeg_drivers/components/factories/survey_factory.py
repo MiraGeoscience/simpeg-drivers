@@ -166,8 +166,7 @@ class SurveyFactory(SimPEGFactory):
         currents = receiver_entity.current_electrodes
 
         if "2d" in self.params.inversion_type:
-            receiver_locations = data.drape_locations(receiver_entity.vertices)
-            source_locations = data.drape_locations(currents.vertices)
+            receiver_locations, source_locations = data.drape_locations()
         else:
             receiver_locations = receiver_entity.vertices
             source_locations = currents.vertices
@@ -316,7 +315,7 @@ class SurveyFactory(SimPEGFactory):
         return [tx_list]
 
     def _fem_arguments(self, data=None):
-        channels = np.array(data.entity.channels)
+        channels = np.array(data.entity.channels) / self.params.unit_conversion
         rx_locs = data.entity.vertices
         tx_locs = data.entity.transmitters.vertices
         frequencies = np.repeat(channels, rx_locs.shape[0])
@@ -400,7 +399,9 @@ class SurveyFactory(SimPEGFactory):
         block_ordering = np.vstack(block_ordering)
         ordering = []
 
-        for freq_id, frequency in enumerate(data.entity.channels):
+        channels = np.array(data.entity.channels) / self.params.unit_conversion
+
+        for freq_id, frequency in enumerate(channels):
             tx = tx_factory.build(receivers, frequency=frequency)
             tx.rx_ids = np.arange(data.locations.shape[0], dtype=int)
             sources.append(tx)

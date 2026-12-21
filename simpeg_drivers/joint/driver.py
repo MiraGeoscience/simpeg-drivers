@@ -18,7 +18,8 @@ from typing import Any
 
 import numpy as np
 import simpeg.dask.objective_function as dask_objective_function
-from geoh5py.groups.property_group_type import GroupTypeEnum
+from geoh5py.groups import SimPEGGroup
+from geoh5py.objects import DrapeModel, Octree
 from geoh5py.shared.utils import fetch_active_workspace
 from grid_apps.utils import (
     collocate_octrees,
@@ -26,15 +27,16 @@ from grid_apps.utils import (
     treemesh_2_octree,
 )
 from simpeg import directives
-from simpeg.directives import SaveLPModelGroup
-from simpeg.maps import Projection, TileMap
+from simpeg.directives import SaveLPIterationsGroup
+from simpeg.maps import Projection, TileMapNested
 from simpeg.objective_function import ComboObjectiveFunction
 
 from simpeg_drivers.components.factories import (
     DirectivesFactory,
     SaveModelGeoh5Factory,
 )
-from simpeg_drivers.driver import InversionDriver
+from simpeg_drivers.components.meshes import InversionMesh
+from simpeg_drivers.driver import InversionDriver, first_child_of_type
 from simpeg_drivers.joint.options import BaseJointOptions
 from simpeg_drivers.options import ModelTypeEnum
 from simpeg_drivers.utils.utils import simpeg_group_to_driver
@@ -48,6 +50,7 @@ class BaseJointDriver(InversionDriver):
         self._directives = None
         self._drivers = None
         self._wires = None
+        self._is_initialized = False
 
         super().__init__(params)
 
@@ -76,11 +79,12 @@ class BaseJointDriver(InversionDriver):
 
             self.tiles = tiles
             if self.client:
-                return dask_objective_function.DistributedComboMisfits(
+                combo = dask_objective_function.DistributedComboMisfits(
                     objfcts=objective_functions,
                     multipliers=multipliers,
                     client=self.client,
                 )
+                return combo
 
             self._data_misfit = ComboObjectiveFunction(
                 objfcts=objective_functions, multipliers=multipliers
@@ -135,6 +139,9 @@ class BaseJointDriver(InversionDriver):
     def initialize(self):
         """Generate sub drivers."""
 
+        if self._is_initialized:
+            return
+
         self.validate_create_mesh()
 
         # Add re-projection to the global mesh
@@ -160,7 +167,7 @@ class BaseJointDriver(InversionDriver):
         for driver, wire in zip(self.drivers, self.wires, strict=True):
             logger.info("Initializing driver %s", driver.params.name)
             # Create a projection from global mesh to driver specific mesh
-            projection = TileMap(
+            projection = TileMapNested(
                 self.inversion_mesh.mesh,
                 global_actives,
                 driver.inversion_mesh.mesh,
@@ -176,14 +183,16 @@ class BaseJointDriver(InversionDriver):
 
             multipliers = []
             mappings = self._get_set_simulation_mappings(driver.data_misfit, tile_map)
-            for mult, mapping in zip(
+            for mult, shape in zip(
                 driver.data_misfit.multipliers, mappings, strict=False
             ):
-                multipliers.append(mult * (mapping[0].shape[0] / projection.shape[1]))
+                multipliers.append(mult * (shape / projection.shape[1]))
 
             driver.data_misfit.multipliers = multipliers
 
         self.validate_create_models()
+
+        self._is_initialized = True
 
     @property
     def inversion_data(self):
@@ -243,11 +252,32 @@ class BaseJointDriver(InversionDriver):
 
         return self._n_values
 
+    @property
+    def params(self) -> BaseJointOptions:
+        """Application parameters."""
+        return self._params
+
+    @params.setter
+    def params(
+        self,
+        val: BaseJointOptions,
+    ):
+        if not isinstance(
+            val,
+            BaseJointOptions,
+        ):
+            raise TypeError("Parameters must be of type 'BaseJointOptions'.")
+        self._params = val
+
+    def simpeg_run(self):
+        """Run inversion from params"""
+        self.initialize()
+        self.inversion.run(self.models.starting_model)
+
     def validate_create_mesh(self):
         """Function to validate and create the inversion mesh."""
 
         if self.params.mesh is None:
-            print("Creating a global mesh from sub-meshes parameters.")
             tree = create_octree_from_octrees(
                 [driver.inversion_mesh.mesh for driver in self.drivers]
             )
@@ -315,8 +345,45 @@ class BaseJointDriver(InversionDriver):
             if model is not None:
                 getattr(self.models, f"_{model_type}").model = model
 
+    def _reset_models(self, iteration: int):
+        """
+        Reset the inversion models based on specified iteration and mesh.
+
+        :param iteration: The iteration number to reset the models for.
+        """
+        drivers = []
+        # Create sub-drivers
+        for group in self.out_group.children:
+            if not isinstance(group, SimPEGGroup):
+                continue
+
+            driver = simpeg_group_to_driver(group, self.workspace)
+            driver._reset_models(iteration)  # pylint: disable=protected-access
+            drivers.append(driver)
+
+        self._drivers = drivers
+
+    def _reset_on_iteration(self, start_iteration: int):
+        """
+        Reset the inversion parameters to a given iteration and beta value.
+
+        Assumes that the workspace is already opened to access data.
+
+        :param start_iteration: Iteration number to start back at.
+        """
+
+        self._reset_models(start_iteration)
+
+        mesh = first_child_of_type(self.out_group, (DrapeModel, Octree))
+        self._inversion_mesh = InversionMesh(self.workspace, self.params, entity=mesh)
+
+        self.initialize()
+
+        self.optimization.iter = start_iteration
+        self._reset_directives(start_iteration)
+
     @staticmethod
-    def _validate_model_consistency(model: list[None | Any], model_type: str):
+    def _validate_model_consistency(model: list[Any | None], model_type: str):
         """
         Check consistency of model values across drivers for a given model type.
         If some drivers have None and others have values, log a warning and ignore the model for the inversion.
@@ -394,7 +461,7 @@ class BaseJointDriver(InversionDriver):
 
             directives_list.append(save_model)
             directives_list.append(
-                SaveLPModelGroup(
+                SaveLPIterationsGroup(
                     self.workspace.get_entity(save_model.h5_object)[0],
                     self._directives.update_irls_directive,
                 )
@@ -417,16 +484,22 @@ class BaseJointDriver(InversionDriver):
                     ]
                     directives_list.append(directive)
 
-                if (
-                    isinstance(directive, directives.SaveDataGeoH5)
-                    and len(directive.channels) > 1
-                ):
-                    save_group = directives.SavePropertyGroup(
-                        driver.inversion_data.entity,
-                        channels=directive.channels,
-                        components=directive.components,
-                    )
-                    directives_list.append(save_group)
+                if isinstance(directive, directives.SaveDataGeoH5):
+                    if len(directive.channels) > 1:
+                        save_group = directives.SavePropertyGroup(
+                            driver.inversion_data.entity,
+                            channels=directive.channels,
+                            components=directive.components,
+                        )
+                        directives_list.append(save_group)
+                    else:
+                        save_group = directives.SaveLPIterationsGroup(
+                            driver.inversion_data.entity,
+                            self._directives.update_irls_directive,
+                            components=directive.components,
+                        )
+                        directives_list.append(save_group)
+
             count += n_tiles
 
         return directives_list
@@ -447,7 +520,7 @@ class BaseJointDriver(InversionDriver):
         directives_list = self._get_drivers_directives()
         directives_list += self._get_global_model_save_directives()
         directives_list.append(
-            directives.SaveLPModelGroup(
+            directives.SaveLPIterationsGroup(
                 self.inversion_mesh.entity,
                 self._directives.update_irls_directive,
             )
@@ -455,7 +528,6 @@ class BaseJointDriver(InversionDriver):
         directives_list.append(self._directives.save_iteration_log_files)
         directives_list += self._directives.inversion_directives
         DirectivesFactory.configure_save_directives(directives_list)
-
         return directives_list
 
     def _get_local_model_save_directives(
@@ -504,7 +576,14 @@ class BaseJointDriver(InversionDriver):
         for driver in self.drivers:
             reg_block = []
             for mapping in driver.mapping:
-                reg_block.append(reg_dict[self._mapping[driver, mapping]])
+                reg = reg_dict[self._mapping[driver, mapping]]
+                reference_model_in_smooth = driver.params.reference_model_in_smooth
+
+                if "reference_model_in_smooth" in self.params.model_fields_set:
+                    reference_model_in_smooth = self.params.reference_model_in_smooth
+
+                reg.reference_model_in_smooth = reference_model_in_smooth
+                reg_block.append(reg)
 
             driver.regularization = ComboObjectiveFunction(objfcts=reg_block)
 
@@ -525,15 +604,16 @@ class BaseJointDriver(InversionDriver):
         :return: List of collected attributes.
         """
         futures = []
+        if self.client:
+            mapping = self.client.scatter(mapping)
 
         for misfit in misfits.objfcts:
             if self.client:
-                delayed_mapping = self.client.scatter(mapping)
                 futures.append(
                     self.client.submit(
                         _get_set_mapping,
                         misfit,
-                        delayed_mapping,
+                        mapping,
                         workers=self.client.who_has(misfit)[misfit.key],
                     )
                 )
@@ -544,17 +624,24 @@ class BaseJointDriver(InversionDriver):
             mappings = []
             for future in self.client.gather(futures):
                 mappings.append(future)
+
             return mappings
         return futures
 
 
-def _get_set_mapping(obj, mapping) -> list:
-    """Recursively get ordering from components of misfit function."""
+def _get_set_mapping(obj, mapping) -> int:
+    """
+    Update the mappings of simulation.
 
+    :param obj: Simulation object.
+    :param mapping: Mapping to be applied to the simulation.
+
+    :return: Shape of the simulation mapping
+    """
     mappings = []
     for fun in obj.simulation.mappings:
         mappings.append(fun * mapping)
 
     obj.simulation.mappings = mappings
 
-    return mappings
+    return mappings[0].shape[0]

@@ -27,7 +27,7 @@ import numpy as np
 from discretize import TreeMesh
 from geoh5py.data import NumericData
 from geoh5py.objects.surveys.electromagnetics.base import LargeLoopGroundEMSurvey
-from geoh5py.shared import Entity
+from geoh5py.shared.entity import Entity
 from scipy.spatial import cKDTree
 
 from simpeg_drivers.components.data import InversionData
@@ -121,7 +121,7 @@ class InversionTopography(InversionLocations):
             active_cells = active_from_xyz(
                 mesh.entity,
                 vertices,
-                grid_reference="center",
+                grid_reference="bottom" if forced_to_surface else "center",
                 triangulation=cells,
             )
 
@@ -157,9 +157,7 @@ class InversionTopography(InversionLocations):
             elif isinstance(self.params.active_cells.topography, int | float):
                 elev = np.ones_like(locs[:, 2]) * self.params.active_cells.topography
             else:
-                elev = (
-                    self.params.active_cells.topography.values
-                )  # Must be FloatData at this point
+                elev = (self.params.active_cells.topography.values).astype(float)
 
             if not np.all(locs[:, 2] == elev):
                 locs[:, 2] = elev

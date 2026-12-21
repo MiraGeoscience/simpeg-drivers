@@ -43,13 +43,10 @@ def auto_pad(survey, factor=2) -> tuple[list[float], list[float]]:
 
 def use_vertical_padding(inversion_type):
     """Return False for all electrical and potential field methods."""
-    out = True
-    if any(
+    return "pde" in inversion_type or not any(
         k in inversion_type
         for k in ["direct current", "induced polarization", "gravity", "magnetic "]
-    ):
-        out = False
-    return out
+    )
 
 
 def auto_mesh_parameters(
@@ -85,7 +82,6 @@ def auto_mesh_parameters(
         base_cell_size = round_nearest(spacing, 5)
         padding = auto_pad(survey.locations)
         vertical_padding = use_vertical_padding(inversion_type)
-        out_group = UIJsonGroup.create(workspace, name="AutoMesh")
 
         params_dict = {
             "geoh5": workspace,
@@ -109,13 +105,10 @@ def auto_mesh_parameters(
                     "levels": topography_refinement,
                     "horizon": False,
                 },
-                None,
             ],
-            "out_group": out_group,
         }
         params = OctreeOptions(**params_dict)
-        options = params.serialize()
-        options.pop("out_group")
-        out_group.options = options
+        out_group = params.ui_json.to_ui_json_group(workspace=workspace)
 
-        return params
+        params_dict.update({"out_group": out_group})
+        return OctreeOptions(**params_dict)
